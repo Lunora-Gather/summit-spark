@@ -648,6 +648,10 @@ async function checkNarrowPortraitExperience(browser, url) {
   try {
     await page.goto(url);
     await page.locator("#guestEntryButton").tap();
+    const jumpHint = page.locator("#portraitRoomGoal");
+    await page.locator('#game[aria-describedby="portraitRoomGoal"]').waitFor({ timeout: 5000 });
+    assert.match(await jumpHint.textContent(), /向右.*第一道山隙.*「跳」/);
+    assert.ok(await page.locator("#openingGuide").isHidden(), "Only the portrait hint should explain the first jump");
     await page.locator("#practiceButton").tap();
     const rooms = page.locator(".settings-group-room");
     await rooms.evaluate(group => { group.open = true; });

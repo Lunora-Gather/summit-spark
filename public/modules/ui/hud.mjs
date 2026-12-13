@@ -74,7 +74,7 @@ export function createHud({
     const firstTouchClimb = game.openingGuideActive && !startContext && target === 0
       && gameplayInputSource() === "touch";
     let goal = startContext ? ROOM_PURPOSES[target] : roomActionHint();
-    if (firstTouchClimb) goal = "向右走，到崖边按「跳」";
+    if (firstTouchClimb) goal = "向右，第一道山隙按「跳」";
     notices.setElementText(portraitRoomGoal, `${hasProgress ? `${drillModeLabel(coach.resolveDrillMode(target))} · ` : ""}${goal}`);
   }
 

@@ -1101,6 +1101,8 @@
     audio.unlockAudio();
     overlay.classList.add("hidden");
     dialogs.hide();
+    // Populate the first touch hint before the canvas receives focus.
+    hud.updateHud();
     syncSettingsVisibility();
     notices.setGameStatus(openingActStatus());
     focusGame();

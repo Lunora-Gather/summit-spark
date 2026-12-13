@@ -16,11 +16,21 @@
 | 回到检查点 / 重开本房 | R / T | R / T |
 | 暂停 / 练习 | Esc / P | Esc / P |
 
-支持手柄与触屏。触屏上可以横滑方向键转身，上下滑动选择斜向，再用另一根手指冲刺。设置里可以改键、调整触控大小、音量和辅助选项。
+按 Esc 暂停或继续，按 P 打开练习，按 O 打开设置。键盘操作时，可以用 Tab 和 Shift+Tab 在面板中移动焦点。
 
-登顶结算会显示用时、失误、微光和最长连锁。漏了微光，可以从结算页回到对应房间寻光。练习登顶也会显示实际收集数，全程纪录则从正式攀登计算。想练某一跳，可以在练习面板选房、展开地形图，或跟随分房最佳路线的影子再跑一次。
+从暂停页返回主菜单前会先确认。按 Esc 取消退出，保留本次攀登。确认退出后，已完成的分房成绩和训练记录仍会保留，本次攀登无法续接。登顶后可直接返回主菜单或再来一次。
 
-进度默认保存在当前浏览器。换设备前可以在设置里导出备份，也可以登录后使用 Appwrite 私有云存档。反馈问题时可在设置里复制本地诊断快照。
+切换窗口或离开页面时游戏会暂停。用手柄返回游戏时，先松开按键，让摇杆回中，再继续操作。
+
+触屏上可以横滑方向键转身，上下滑动选择斜向，再用另一根手指冲刺。冲刺键底部一段或两段实线代表剩余次数，虚线表示等待恢复。抓墙设为切换时，绿色亮点表示仍在保持。
+
+设置里可以改键、调整触控大小、音量和辅助选项。舒缓模式提供 85% 速度、双冲刺和无限体力。攀登中启用过辅助，本轮就不计纪录。试听会保留静音设置，关闭声音分组或面板会结束试听。
+
+登顶结算会显示用时、失误、微光和最长连锁。漏了微光，可以从结算页回到对应房间寻光。练习登顶也会显示实际收集数，全程纪录则从正式攀登计算。练习面板支持用左右箭头逐房预览，或从列表直接选房。切换房间会更新提示、地形和训练记录，按开始或选择练习方式才会进入房间。
+
+手感校准提供七项练习，每项写明动作和时间要求。例如练习方向记忆时，先松开方向键，随即冲刺。只靠跑跳抵达终点会提示重练。
+
+进度默认保存在当前浏览器。导入前会检查存档版本和格式，兼容早期未标版本的存档。浏览器禁止保存或空间不足时仍能游玩，刷新前请先导出进度。换设备前可以在设置里导出备份，也可以登录后使用 Appwrite 私有云存档。反馈问题时可在设置里复制本地诊断快照。
 
 ## 快速开始
 
@@ -37,12 +47,22 @@ npm start
 | 位置 | 从这里改什么 |
 | --- | --- |
 | `public/index.html`、`public/summit-spark.css` | 菜单、HUD、表单和响应式布局 |
-| `public/summit-spark.js` | 输入事件、固定步长更新、碰撞、绘制与界面交互 |
-| `public/modules/game/` | 房间地图、光阶、镜头、地形绘制、营灯和微光规则 |
-| `public/modules/core/`、`public/modules/systems/` | 数学与格式化、输入映射、本地存档和云同步 |
-| `public/modules/training/`、`public/modules/ui/` | 练习目标、路线回放与界面展示数据 |
+| `public/summit-spark.js` | 装配模块，协调输入、固定步长更新、绘制顺序与页面交互 |
+| `public/modules/runtime/` | 本局状态、重试与换房、计分结算、轨迹采样和手感参数 |
+| `public/modules/gameplay/` | 跳跃、冲刺、召回、拾取和机关接触判定 |
+| `public/modules/rendering/` | 地形、机关、回放、粒子和画布提示 |
+| `public/modules/game/` | 角色运动与碰撞、场景与角色绘制、房间创建与重试、光阶、动态机关、镜头和微光规则 |
+| `public/modules/core/`、`public/modules/systems/` | 数学与格式化、设备输入、暂停与恢复、音频播放、本地进度、存档备份和云同步事务 |
+| `public/modules/account/` | 登录、账号面板、云存档同步与冲突处理 |
+| `public/modules/training/`、`public/modules/ui/` | 训练规则、练习与航线切换、面板焦点、地图预览、HUD 和登顶报告 |
 | `public/assets/`、`public/vendor/` | 游戏美术、固定版本的 Appwrite SDK 和许可证 |
 | `data/`、`tools/` | 房间验证快照、导出工具、自动检查与 Safari 回放 |
+
+调整移动和碰撞时，先运行 `node tools/check-player-physics.mjs` 核对边界，再用后台 WebKit 回放十关。角色外观由 [player-art.mjs](public/modules/game/player-art.mjs) 绘制。
+
+修改微光、弹簧或光继的触发规则时，从 [interactions.mjs](public/modules/gameplay/interactions.mjs) 入手。外观由 [entities.mjs](public/modules/rendering/entities.mjs) 绘制。`node tools/check-gameplay.mjs` 检查接触顺序、存档点和结算资格。
+
+背景插画、视差和地标绘制集中在 [scenery.mjs](public/modules/game/scenery.mjs)。调整碎冰、相位台或巡游晶核时，修改 [obstacles.mjs](public/modules/game/obstacles.mjs)，用 `node tools/check-obstacles.mjs` 检查计时和碰撞边界。
 
 修改关卡从 [room-data.mjs](public/modules/game/room-data.mjs) 入手。地图或训练合同有改动时，运行 `node tools/export-room-data.js --write` 更新快照。[架构说明](docs/ARCHITECTURE.md) · [房间数据契约](docs/DATA_CONTRACTS.md)
 

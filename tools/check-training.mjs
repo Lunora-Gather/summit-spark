@@ -21,6 +21,7 @@ import {
   drillContractStatsData,
   feelFixtureMatchesDrillData,
   feelFixtureModeData,
+  matchesFeelAction,
   feelFixturePresentationData,
   leadingRoomReasonData,
   practicePlanTargetsData,
@@ -93,9 +94,9 @@ const contract = contracts[0];
 assert.equal(routeStepIndexData(contract, -4), 0);
 assert.equal(routeStepIndexData(contract, 99), 2);
 assert.equal(routeStepIndexData({ id: "empty", steps: [] }, 0), -1);
-const route = createRouteContractStateData(contract, 0, 7);
-assert.deepEqual(route, { id: "stable", step: 0, generation: 7 });
-assert.equal(createRouteContractStateData({ id: "empty", steps: [] }, 0, 1), null);
+const route = createRouteContractStateData(contract, 0);
+assert.deepEqual(route, { id: "stable", step: 0 });
+assert.equal(createRouteContractStateData({ id: "empty", steps: [] }, 0), null);
 assert.deepEqual(activeRouteContractDataFor(route, contracts), {
   contract,
   step: contract.steps[0],
@@ -124,13 +125,13 @@ assert.equal(routeContractResumeStepData({
 const firstAdvance = advanceRouteContractData(route, contract, 1, "clean");
 assert.equal(firstAdvance.matched, true);
 assert.equal(firstAdvance.done, false);
-assert.deepEqual(firstAdvance.state, { id: "stable", step: 1, generation: 7 });
+assert.deepEqual(firstAdvance.state, { id: "stable", step: 1, transitionTime: 0.08 });
 assert.deepEqual(firstAdvance.next, contract.steps[1]);
+assert.equal(advanceRouteContractData(firstAdvance.state, contract, firstAdvance.next.index, firstAdvance.next.mode).matched, false);
 assert.equal(advanceRouteContractData(route, contract, 1, "pace").matched, false);
 const finalAdvance = advanceRouteContractData({
   id: "stable",
-  step: 2,
-  generation: 7
+  step: 2
 }, contract, 6, "style");
 assert.equal(finalAdvance.matched, true);
 assert.equal(finalAdvance.done, true);
@@ -467,7 +468,7 @@ assert.deepEqual(reconcileChallengeWinsData(
 });
 
 const interruptedRoute = createRouteInterruptionResultData(
-  { id: "stable", step: 1, generation: 4 },
+  { id: "stable", step: 1 },
   contracts,
   "切换航线",
   (step) => `R${step.index + 1} ${step.mode}`
@@ -511,6 +512,8 @@ const fixtures = [{
   id: "jump-buffer",
   room: 1,
   expected: ["jump"],
+  window: "JUMP_BUFFER_TIME",
+  maxDelay: 0.095,
   note: "提前按跳必须接住落地"
 }];
 const activeFeel = { id: "jump-buffer", room: 0, mode: "clean" };
@@ -520,7 +523,11 @@ assert.deepEqual(createFeelInterruptionResultData(activeFeel, fixtures, "改练�
   detail: "改练中断：提前按跳必须接住落地"
 });
 assert.equal(createFeelInterruptionResultData({ id: "__proto__" }, fixtures, "中断"), null);
-const completedFeel = createFeelCompletionResultData(activeFeel, fixtures, {
+assert.equal(createFeelCompletionResultData(activeFeel, fixtures, { room: 0, mode: "clean" }), null);
+assert.equal(matchesFeelAction(fixtures[0], "COYOTE_TIME", "jump", 0.05), false);
+assert.equal(matchesFeelAction(fixtures[0], "JUMP_BUFFER_TIME", "jump", 0.096), false);
+assert.equal(matchesFeelAction(fixtures[0], "JUMP_BUFFER_TIME", "jump", 0.095), true);
+const completedFeel = createFeelCompletionResultData({ ...activeFeel, delay: 0.05 }, fixtures, {
   room: 0,
   mode: "clean",
   clean: true,
@@ -530,7 +537,7 @@ const completedFeel = createFeelCompletionResultData(activeFeel, fixtures, {
 assert.deepEqual(completedFeel, {
   id: "jump-buffer",
   done: true,
-  detail: "提前按跳必须接住落地 / 1.25s / 无失误"
+  detail: "提前按跳必须接住落地 · 50 毫秒 / 1.25s / 无失误"
 });
 assert.equal(createFeelCompletionResultData(activeFeel, fixtures, {
   room: 1,

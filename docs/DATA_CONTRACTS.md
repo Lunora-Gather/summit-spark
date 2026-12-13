@@ -2,7 +2,7 @@
 
 ## 当前数据源
 
-浏览器运行时的房间地图、目标、章节文案、技能标签、路线说明、氛围色、章节岩台材质和 Style/Expert 合同统一位于 `public/modules/game/room-data.mjs`，导出后递归冻结。Route contracts 和 Feel fixtures 仍位于 `public/summit-spark.js`，因为它们与训练状态机共同演进。
+浏览器运行时的房间地图、目标、章节文案、技能标签、路线说明、氛围色、章节岩台材质、Style/Expert 合同、Route 航线和 Feel 校准项目统一位于 `public/modules/game/room-data.mjs`，导出后递归冻结。运行时与检查工具直接读取同一份定义。
 
 `data/rooms.generated.json` 是由 `tools/export-room-data.js` 生成的验证快照。默认检查先对照运行时源验证快照，再由地图和路线工具读取。
 
@@ -34,7 +34,7 @@ node tools/check-route-audit.js
 
 ## 修改流程
 
-1. 修改 `public/modules/game/room-data.mjs` 中的房间内容；只在调整 Route/Feel 训练夹具时修改 `public/summit-spark.js`。
+1. 修改 `public/modules/game/room-data.mjs` 中的房间内容、航线或手感校准项目。
 2. 运行 `node tools/export-room-data.js --write`。
 3. 检查 JSON 差异是否仅反映预期内容。
 4. 运行 `npm run check`。

@@ -11,6 +11,7 @@ const path = require("path");
 const root = path.resolve(__dirname, "..");
 const errors = [];
 const {collectorRoute, installReplayClock, startCollectionReplay} = require("./lib/summit-collection-replay.cjs");
+const { replayWindGorgeIce } = require("./lib/ice-replay.cjs");
 const { checkStorageRecovery } = require("./check-storage-recovery.cjs");
 const { routes: oldPeakRoutes, replayOldPeakStyle, checkOldPeakStyleGuidance, checkOldPeakCampHint } = require("./lib/old-peak-style-replay.cjs");
 
@@ -144,21 +145,21 @@ async function runLightStepSmoke(browser, upstream) {
   // and the game's full frame loop from each authored room entrance.
   function checkMissedPair(knownId) {
     jumpToRoom(9);
-    collected.add(knownId);
-    runRoomTimes[1] = 6;
-    showFinishOverlay(false, false, true);
+    game.collected.add(knownId);
+    game.runRoomTimes[1] = 6;
+    summitReview.showFinishOverlay(false, false, true);
     const find = overlay.querySelector("[data-find-lumens]");
     if (!find?.textContent.includes("R2 寻光练习")) throw Error("Missing the R2 free practice action");
     find.click();
-    const available = () => room.entities.lumens.filter(lumen => !lumen.taken).map(lumen => lumen.id);
+    const available = () => game.room.entities.lumens.filter(lumen => !lumen.taken).map(lumen => lumen.id);
     const target = available();
     const touch = id => {
-      const item = room.entities.lumens.find(lumen => lumen.id === id);
+      const item = game.room.entities.lumens.find(lumen => lumen.id === id);
       player.x = item.x - player.w / 2;
       player.y = item.y - player.h / 2;
-      updateEntities(0, { x: 0, y: 0 });
+      interactions.updateEntities(0, { x: 0, y: 0 });
     };
-    if (roomIndex !== 1 || activeDrill || runStartedAsFullRoute || target.length !== 1 || target[0] === knownId || collected.size) {
+    if (game.roomIndex !== 1 || practice.activeDrill || game.runStartedAsFullRoute || target.length !== 1 || target[0] === knownId || game.collected.size) {
       throw Error("R2 must offer only the missed pickup and start its own unscored run");
     }
     const originalText = ctx.fillText;
@@ -172,65 +173,65 @@ async function runLightStepSmoke(browser, upstream) {
     } finally {
       ctx.fillText = originalText;
     }
-    if (!gameTipVisible("lumen") || routeCards.length) throw Error("Route advice covered the free search directions");
+    if (!notices.gameTipVisible("lumen") || routeCards.length) throw Error("Route advice covered the free search directions");
     touch(knownId);
-    if (collected.size) throw Error("The previous pickup awarded credit twice");
+    if (game.collected.size) throw Error("The previous pickup awarded credit twice");
     touch(target[0]);
-    if (collected.size !== 1 || !collected.has(target[0])) throw Error("The missed pickup did not count");
-    respawn();
-    if (collected.size || available().join() !== target[0]) throw Error("A death restored the wrong pickup");
-    restartCurrentRoom();
-    if (collected.size || available().join() !== target[0]) throw Error("Room restart restored the wrong pickup");
+    if (game.collected.size !== 1 || !game.collected.has(target[0])) throw Error("The missed pickup did not count");
+    attempts.respawn();
+    if (game.collected.size || available().join() !== target[0]) throw Error("A death restored the wrong pickup");
+    attempts.restartCurrentRoom();
+    if (game.collected.size || available().join() !== target[0]) throw Error("Room restart restored the wrong pickup");
     touch(target[0]);
     player.x = roomWorldWidth() + 4;
-    resolveRoomTransition();
-    if (roomIndex !== 2 || available().length !== 2 || !collected.has(target[0])) throw Error("The next room lost its normal pickup rules");
+    attempts.resolveRoomTransition();
+    if (game.roomIndex !== 2 || available().length !== 2 || !game.collected.has(target[0])) throw Error("The next room lost its normal pickup rules");
     hardReset();
-    if (!runStartedAsFullRoute || parseRoom(1).entities.lumens.some(item => item.taken) || collected.size) {
+    if (!game.runStartedAsFullRoute || parseRoom(1).entities.lumens.some(item => item.taken) || game.collected.size) {
       throw Error("A new full climb inherited this hunt");
     }
     return true;
   }
   function replay(index, jumpFrames, dashFrames, stop, limit, style = false) {
-    if (style) startRoomDrill(index, "style");
+    if (style) training.startRoomDrill(index, "style");
     else jumpToRoom(index);
-    const attempt = room;
-    const winsBefore = drillContractStats(index, "style").wins;
+    const attempt = game.room;
+    const winsBefore = coach.drillContractStats(index, "style").wins;
     const tick = () => frame(lastTime + 1000 / 60);
     const bindings = effectiveBindings();
     const key = (action, down) => window.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", {
       code: bindings[action], bubbles: true, cancelable: true
     }));
     tick();
-    const shelf = room.lightStep;
+    const shelf = game.room.lightStep;
     const observed = new Set();
     key("right", true);
-    for (let n = 0; n < limit && room === attempt && !deathCount; n++) {
+    for (let n = 0; n < limit && game.room === attempt && !game.deathCount; n++) {
       if (jumpFrames.includes(n)) key("jump", true);
       if (jumpFrames.includes(n - 10)) key("jump", false);
       if (dashFrames.includes(n)) key("dash", true);
       if (dashFrames.includes(n - 2)) key("dash", false);
       if (n === stop) key("right", false);
       tick();
-      if (roomIndex === index) {
-        for (const [name, used] of Object.entries(roomTech)) if (used) observed.add(name);
+      if (game.roomIndex === index) {
+        for (const [name, used] of Object.entries(game.roomTech)) if (used) observed.add(name);
       }
     }
     for (const action of ["right", "jump", "dash"]) key(action, false);
-    return { room: roomIndex, lit: shelf.ring.awakened, landed: shelf.landed, deaths: deathCount, tech: [...observed],
+    return { room: game.roomIndex, lit: shelf.ring.awakened, landed: shelf.landed, deaths: game.deathCount, tech: [...observed],
       distinctRelays: attempt.entities.relays.filter(relay => relay.awakened).length,
-      styleWins: drillContractStats(index, "style").wins - winsBefore };
+      styleWins: coach.drillContractStats(index, "style").wins - winsBefore };
   }
   function checkRunChain() {
     hardReset();
-    for (let i = 0; i < 3; i++) scoreRelayChain();
-    quickRetry();
-    const afterRetry = [bestRelayChain, relayChain];
+    for (let i = 0; i < 3; i++) scoring.scoreRelayChain();
+    attempts.quickRetry();
+    const afterRetry = [game.bestRelayChain, game.relayChain];
     jumpToRoom(1);
-    const afterPracticeStart = bestRelayChain;
-    scoreRelayChain();
+    const afterPracticeStart = game.bestRelayChain;
+    scoring.scoreRelayChain();
     hardReset();
-    return { afterRetry, afterPracticeStart, afterNewRun: bestRelayChain };
+    return { afterRetry, afterPracticeStart, afterNewRun: game.bestRelayChain };
   }
   function checkChapterClock(index, origin, hz) {
     jumpToRoom(index - 1);
@@ -239,14 +240,16 @@ async function runLightStepSmoke(browser, upstream) {
     player.x = roomWorldWidth() + 4;
     const tick = seconds => frame(lastTime + seconds * 1000);
     tick(1 / 60); // The first physics tick crosses the boundary, the second belongs to the new chapter.
-    const initial = chapterTransitionTicks;
-    const introAtEntry = roomIntroTimer;
+    const initial = game.chapterTransitionTicks;
+    const introAtEntry = game.roomIntroTimer;
     const startX = player.x;
-    const entered = roomIndex === index && roomTime === 0;
-    focusPaused = true;
+    const entered = game.roomIndex === index && game.roomTime === 0;
+    window.dispatchEvent(new Event("blur"));
     tick(.1);
-    const frozen = chapterTransitionTicks === initial && roomTime === 0;
-    focusPaused = false;
+    const frozen = game.chapterTransitionTicks === initial && game.roomTime === 0;
+    const pausedAt = lastTime;
+    window.dispatchEvent(new Event("focus"));
+    lastTime = pausedAt;
     // Stop at the last display frame with at least one locked simulation tick remaining.
     const frames = Math.ceil(initial * hz / 120) - 1;
     const seenChapters = new Set();
@@ -267,17 +270,17 @@ async function runLightStepSmoke(browser, upstream) {
     } finally {
       ctx.fillText = paint;
     }
-    const left = chapterTransitionTicks;
-    const stayed = player.x === startX && roomTime === 0;
+    const left = game.chapterTransitionTicks;
+    const stayed = player.x === startX && game.roomTime === 0;
     // Finish the lock, then advance exactly two ticks. A half-step must stay in the accumulator.
     tick(left / 120 - physicsAccumulator);
-    const atBoundary = chapterTransitionTicks === 0 && roomTime === 0;
-    const introPreserved = roomIntroTimer === introAtEntry && roomIntroTimer > 1;
+    const atBoundary = game.chapterTransitionTicks === 0 && game.roomTime === 0;
+    const introPreserved = game.roomIntroTimer === introAtEntry && game.roomIntroTimer > 1;
     tick(1 / 240);
-    const half = roomTime;
+    const half = game.roomTime;
     tick(1 / 240);
     tick(1 / 120);
-    return { entered, initial, frozen, left, stayed, atBoundary, introPreserved, mixedTitles, titles: [...seenChapters], half, playable: roomTime };
+    return { entered, initial, frozen, left, stayed, atBoundary, introPreserved, mixedTitles, titles: [...seenChapters], half, playable: game.roomTime };
   }
   function checkJumpRelease() {
     jumpToRoom(0);
@@ -308,12 +311,12 @@ async function runLightStepSmoke(browser, upstream) {
       code: effectiveBindings()[name], bubbles: true, cancelable: true
     }));
     key("right", true);
-    for (let i = 0; i < 80 && !echoAnchor; i++) tick();
+    for (let i = 0; i < 80 && !game.echoAnchor; i++) tick();
     key("right", false);
-    if (!echoAnchor) throw new Error("Did not reach the R9 entry anchor");
+    if (!game.echoAnchor) throw new Error("Did not reach the R9 entry anchor");
     key("recall", true);
     key("recall", false);
-    if (hitStopTimer <= 1 / 120) throw new Error("Recall did not start its impact pause");
+    if (game.hitStopTimer <= 1 / 120) throw new Error("Recall did not start its impact pause");
     const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
     const button = buttons[action === "jump" ? 0 : 1];
     const previous = Object.getOwnPropertyDescriptor(navigator, "getGamepads");
@@ -1648,6 +1651,9 @@ async function runDesktopSmoke(browser, baseUrl) {
 
   await openSettingsGroup(browser, ".settings-group-audio");
   const audioFailure = await browser.evaluate(`(() => {
+    // The storage fault probe may have left the local setting muted.
+    const toggle = document.querySelector("#audioToggle");
+    if (!toggle.checked) toggle.click();
     window.__summitSmokeAudioUnavailable = true;
     document.querySelector("#audioTestButton")?.click();
     return document.querySelector("#gameStatus")?.textContent || "";
@@ -2317,37 +2323,7 @@ async function runWindGorgeCrumbleRippleSmoke(browser, baseUrl) {
   try {
     await navigateApp(browser, baseUrl, "Wind Gorge crumble ripple");
     await clickSelector(browser, "#startButton");
-    const exercise = () => {
-      const panel = document.getElementById("debugPanel");
-      const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, {code, bubbles: true}));
-      const tap = code => { key("keydown", code); key("keyup", code); };
-      function stepUntil(label, match, frames) {
-        for (let i = 0; i < frames; i++) {
-          window.stepGameFrame();
-          if (match(panel.textContent)) return;
-        }
-        throw new Error(label + ": " + panel.textContent);
-      }
-      const x = text => Number(text.match(/pos ([\d.-]+),/)?.[1]);
-      if (panel.classList.contains("hidden")) tap("F3");
-      tap("Digit8");
-      stepUntil("R8 fully restored", text => /room 8\/10/.test(text) && /crumble 15\/15 q0 a0/.test(text)
-        && /ground 1/.test(text) && /act 0\.000/.test(text), 180);
-      key("keydown", "KeyD");
-      try {
-        stepUntil("Reach the launch pocket", text => /ground 1/.test(text) && x(text) >= 155 && x(text) <= 170, 90);
-        tap("KeyK");
-        stepUntil("First tile arms while the strip is queued", text =>
-          /crumble 15\/15 q[1-4] a1/.test(text) && x(text) >= 240 && x(text) <= 450, 120);
-        stepUntil("Only the five contiguous tiles break", text => /crumble 10\/15 q0 a0/.test(text), 120);
-      } finally {
-        key("keyup", "KeyD");
-      }
-      tap("KeyR");
-      stepUntil("Retry restores every tile", text => /快速重开 · R8/.test(document.getElementById("gameStatus").textContent)
-        && /crumble 15\/15 q0 a0/.test(text), 120);
-    };
-    await browser.evaluate(`(${exercise})()`);
+    await browser.evaluate(`(${replayWindGorgeIce})()`);
   } finally {
     await browser.removeInitScript(clock);
   }
@@ -2779,7 +2755,7 @@ async function runAuthenticatedRefreshSmoke(browser, baseUrl) {
             return new Promise((resolve) => { window.__summitLateInspection = resolve; });
           }
           return {
-            archive: JSON.stringify({ kind: "summit-spark-save", schemaVersion: 1, storage: {} }),
+            archive: JSON.stringify({ kind: "summit-spark-save", schemaVersion: 1, storage: { bestFlow: 0 } }),
             $updatedAt: "2026-11-18T00:00:00.000Z"
           };
         }
@@ -3239,6 +3215,7 @@ async function runCloudSyncExitGuardSmoke(browser, baseUrl) {
       toggle.checked = !toggle.checked;
       toggle.dispatchEvent(new Event("change", { bubbles: true }));
       window.dispatchEvent(new Event("pagehide"));
+      window.dispatchEvent(new Event("pageshow"));
     })()`);
     const flushed = await waitUntil("pagehide flushes pending cloud save", () => browser.evaluate(`(() => {
       const mock = window.__summitCloudMock;
@@ -3253,6 +3230,7 @@ async function runCloudSyncExitGuardSmoke(browser, baseUrl) {
       calm.dispatchEvent(new Event("change", { bubbles: true }));
       const queuedSummary = document.querySelector("#accountSummary")?.textContent || "";
       window.dispatchEvent(new Event("pagehide"));
+      window.dispatchEvent(new Event("pageshow"));
       return { calmEffects: calm.checked, queuedSummary };
     })()`);
     if (slowUploadTarget.queuedSummary !== "待同步") {
@@ -3270,6 +3248,7 @@ async function runCloudSyncExitGuardSmoke(browser, baseUrl) {
       lines.checked = !lines.checked;
       lines.dispatchEvent(new Event("change", { bubbles: true }));
       window.dispatchEvent(new Event("pagehide"));
+      window.dispatchEvent(new Event("pageshow"));
       return {
         practiceLines: lines.checked,
         summary: document.querySelector("#accountSummary")?.textContent || "",
@@ -3356,6 +3335,7 @@ async function runCloudSyncExitGuardSmoke(browser, baseUrl) {
       toggle.checked = !toggle.checked;
       toggle.dispatchEvent(new Event("change", { bubbles: true }));
       window.dispatchEvent(new Event("pagehide"));
+      window.dispatchEvent(new Event("pageshow"));
     })()`);
     const accountAlreadyOpen = await browser.evaluate(`!document.querySelector("#settingsPanel").classList.contains("hidden") && document.querySelector(".settings-group-account").open`);
     if (!accountAlreadyOpen) await clickSelector(browser, "#startAccountButton");

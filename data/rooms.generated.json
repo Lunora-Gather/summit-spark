@@ -1,7 +1,7 @@
 {
-  "generatedFrom": "public/modules/game/room-data.mjs + public/summit-spark.js",
+  "generatedFrom": "public/modules/game/room-data.mjs",
   "generatedBy": "tools/export-room-data.js",
-  "note": "Generated validation snapshot; canonical room content lives in room-data.mjs while training fixtures remain in summit-spark.js.",
+  "note": "Generated validation snapshot; rooms and training fixtures share room-data.mjs.",
   "roomCount": 10,
   "roomTargets": [
     8.8,
@@ -296,16 +296,16 @@
     "立回声后用弹簧起步，在营灯重整。末段冲过山顶青环，光阶就会接到星顶。"
   ],
   "roomPurposes": [
-    "信任跳跃弧线和安全落点",
-    "用双光继建立速度与恢复的完整句子",
-    "用错位双弹簧完成山门终考",
-    "读清危险线并串联光继，最后用冲刺破门",
-    "用中棱折返，再在后段相位节拍中选择稳过或取微光",
-    "用六枚光继、三级弹簧、破门与相位台完成旧峰终考",
-    "脆冰上果断离开，并在后半程微光支线与晶核轨迹间作选择",
-    "用棱镜穿越脆冰，再组合破门、相位与晶核完成风峡终考",
-    "掌握回声锚点，在稳定中层与后段长脆冰之间控制风险",
-    "用回声保底，让弹簧开场、营灯重整与末段综合机关形成终章三拍"
+    "跳过第一道山隙，在对岸落稳。",
+    "冲过第一枚光继，在桥面落稳后再接第二枚。",
+    "踩弹簧向右上方跳，接住第二级弹簧。",
+    "穿过光继后留一次冲刺，撞开金门。",
+    "从中棱折返，点亮左侧光继，再借光阶上行。",
+    "借六枚光继与三级弹簧前进，破门后跳上相位台。",
+    "踏上脆冰就起跳，顺风越过晶核的移动路线。",
+    "冲过棱镜和脆冰，在实岩上看准晶核的空档。",
+    "点亮回声锚点，在中层站稳后越过长冰面。",
+    "先点亮回声，再借弹簧上行。过营灯后冲向山顶青环。"
   ],
   "roomRouteLines": [
     [
@@ -336,7 +336,7 @@
     [
       "安全线：入口弹簧接光阶；六枚光继与三级弹簧可分段探索",
       "进阶线：破门后借相位台续上弹簧",
-      "高手线：微光、六光继、三级弹簧连成一句"
+      "高手线：连续穿过六枚光继，借三级弹簧收齐微光"
     ],
     [
       "安全线：脆冰只借一步，先看晶核轨迹",
@@ -633,73 +633,80 @@
   "feelReplayFixtures": [
     {
       "id": "jump-buffer",
+      "label": "落地预跳",
       "room": 1,
       "window": "JUMP_BUFFER_TIME",
       "maxDelay": 0.095,
       "expected": [
         "jump"
       ],
-      "note": "提前按跳必须接住落地"
+      "note": "落地前按跳，着地后立即起跳"
     },
     {
       "id": "coyote-jump",
+      "label": "离地起跳",
       "room": 1,
       "window": "COYOTE_TIME",
       "maxDelay": 0.085,
       "expected": [
         "jump"
       ],
-      "note": "离地后短时间仍能起跳"
+      "note": "走出平台边缘后立刻按跳"
     },
     {
       "id": "wall-grace",
+      "label": "离墙反跳",
       "room": 4,
       "window": "WALL_COYOTE_TIME",
       "maxDelay": 0.082,
       "expected": [
         "wall"
       ],
-      "note": "离墙后仍能墙跳容错"
+      "note": "离开墙面后立刻按跳"
     },
     {
       "id": "aim-memory-dash",
+      "label": "冲刺方向记忆",
       "room": 2,
       "window": "DASH_AIM_MEMORY",
       "maxDelay": 0.07,
       "expected": [
         "dash"
       ],
-      "note": "松方向后保留上一冲刺意图"
+      "note": "松开方向键后立即冲刺"
     },
     {
       "id": "spark-hop",
+      "label": "冲刺续跃",
       "room": 1,
       "window": "SPARK_HOP_WINDOW",
       "maxDelay": 0.09,
       "expected": [
         "spark"
       ],
-      "note": "dash 后续跃窗口是核心手感"
+      "note": "空中冲刺结束时立即按跳"
     },
     {
       "id": "wall-spark",
+      "label": "贴墙续跃",
       "room": 5,
       "window": "SPARK_HOP_WINDOW",
       "maxDelay": 0.085,
       "expected": [
         "wallSpark"
       ],
-      "note": "贴墙续跃形成折返高手线"
+      "note": "贴墙冲刺结束后按跳折返"
     },
     {
       "id": "prism-spark",
+      "label": "过载续跃",
       "room": 8,
       "window": "SPARK_HOP_WINDOW",
       "maxDelay": 0.085,
       "expected": [
         "prismSpark"
       ],
-      "note": "棱镜后续跃形成过载路线"
+      "note": "穿过棱镜，冲刺结束后按跳"
     }
   ],
   "maps": [

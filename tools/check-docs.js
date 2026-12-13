@@ -6,6 +6,7 @@ const path = require("path");
 
 const root = path.resolve(__dirname, "..");
 const errors = [];
+const runtimeModules = require("./lib/runtime-modules.js");
 const requiredFiles = [
   "README.md",
   "CHANGELOG.md",
@@ -16,17 +17,7 @@ const requiredFiles = [
   "public/index.html",
   "public/summit-spark.css",
   "public/summit-spark.js",
-  "public/modules/core/format.mjs",
-  "public/modules/core/math.mjs",
-  "public/modules/game/room-data.mjs",
-  "public/modules/game/effect-budget.mjs",
-  "public/modules/game/landmark-progress.mjs",
-  "public/modules/game/audio-cues.mjs",
-  "public/modules/systems/storage.mjs",
-  "public/modules/systems/input.mjs",
-  "public/modules/training/state.mjs",
-  "public/modules/training/replay.mjs",
-  "public/modules/ui/presentation.mjs",
+  ...runtimeModules.map(file => "public/" + file),
   "public/vendor/appwrite-26.2.0.js",
   "public/vendor/APPWRITE-LICENSE",
   "data/rooms.generated.json",
@@ -66,7 +57,7 @@ for (const relativePath of requiredFiles) {
 
 const requiredMarkers = new Map([
   ["README.md", ["## 快速开始", "## 仓库结构", "## 质量检查", "## 发布"]],
-  ["docs/ARCHITECTURE.md", ["当前目录", "依赖方向", "下一阶段拆分顺序", "删除策略"]],
+  ["docs/ARCHITECTURE.md", ["当前目录", "依赖方向", "状态与结算", "修改与验证", "run-state.mjs", "interactions.mjs", "progress.mjs", "check-gameplay.mjs", "删除策略"]],
   ["docs/DATA_CONTRACTS.md", ["当前数据源", "自动检查", "rooms.generated.json"]],
   ["docs/QUALITY_GATES.md", ["npm run check", "npm run browser-smoke", "发布门"]],
   ["tools/README.md", ["核心门禁", "房间数据", "添加新检查"]],
@@ -91,8 +82,10 @@ const playtestChecklist = read("PLAYTEST_CHECKLIST.md");
 const pagesWorkflow = read(".github/workflows/pages.yml");
 const qualityWorkflow = read(".github/workflows/docs-quality.yml");
 
-for (const modulePath of ["modules/core/", "modules/game/", "modules/systems/", "modules/training/", "modules/ui/"]) {
+const moduleDirectories = new Set(runtimeModules.map(file => path.posix.dirname(file) + "/"));
+for (const modulePath of moduleDirectories) {
   if (!readme.includes(modulePath)) errors.push(`README.md repository tree missing ${modulePath}`);
+  if (!architecture.includes(modulePath)) errors.push(`docs/ARCHITECTURE.md missing ${modulePath}`);
 }
 if (contentBible.includes("- 不做账号、排行榜、云存档。")) {
   errors.push("docs/CONTENT_BIBLE.md must not deny the existing optional private cloud-save boundary");

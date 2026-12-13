@@ -15,10 +15,10 @@ const routes = {
 // Installed only into the local test page so observations can read the same
 // objects used by collision detection. Movement comes entirely from key events.
 function replayOldPeakStyle(route) {
-  startRoomDrill(5, "style");
-  const attempt = room;
-  const tech = roomTech;
-  const before = drillContractStats(5, "style");
+  training.startRoomDrill(5, "style");
+  const attempt = game.room;
+  const tech = game.roomTech;
+  const before = coach.drillContractStats(5, "style");
   const bindings = effectiveBindings();
   const held = new Set();
   const key = (name, down) => {
@@ -38,60 +38,60 @@ function replayOldPeakStyle(route) {
     if (direction !== "wait") key(direction, true);
     if (action === "up" || action === "down") key(action, true);
     if (action) key(action === "jump" ? "jump" : "dash", true);
-    for (let i = 0; i < 12 && room === attempt && !deathCount; i++) {
+    for (let i = 0; i < 12 && game.room === attempt && !game.deathCount; i++) {
       if (i === 3) key("dash", false);
       if (i === 9) key("jump", false);
       tick();
-      if (room !== attempt) break;
-      elapsed = roomTime;
-      progress = activeStyleProgress();
+      if (game.room !== attempt) break;
+      elapsed = game.roomTime;
+      progress = coach.activeStyleProgress();
       if (!tech.gate && player.onGround && attempt.entities.phaseBlocks.some(block =>
         block.active && Math.abs(player.y + player.h - block.y) <= 1 &&
         player.x < block.x + block.w && player.x + player.w > block.x)) earlyLanding = true;
     }
     release();
-    if (room !== attempt || deathCount) break;
+    if (game.room !== attempt || game.deathCount) break;
   }
-  const after = drillContractStats(5, "style");
+  const after = coach.drillContractStats(5, "style");
   return {
     relays: attempt.entities.relays.filter(relay => relay.awakened).length,
     springs: attempt.entities.springs.filter(spring => spring.used).length,
     apex: tech.springApex, gate: tech.gate, nearPhase: tech.phase, landed: tech.gatePhaseLanding,
-    earlyLanding, progress, elapsed, deaths: deathCount, nextRoom: roomIndex + 1, feedback: focusPopupDetail,
-    wins: after.wins - before.wins, retries: after.starts - before.starts, nextProgress: activeStyleProgress()
+    earlyLanding, progress, elapsed, deaths: game.deathCount, nextRoom: game.roomIndex + 1, feedback: cues.focusPopupDetail,
+    wins: after.wins - before.wins, retries: after.starts - before.starts, nextProgress: coach.activeStyleProgress()
   };
 }
 
 // Isolate the clock/clean boundary from the movement replay above.
 function checkOldPeakStyleGuidance() {
   for (const [elapsed, clean] of [[35, true], [35.001, true], [20, false]]) {
-    startRoomDrill(5, "style");
-    if (!clean) quickRetry();
-    const attempt = room;
-    const before = drillContractStats(5, "style").wins;
-    roomTime = elapsed;
+    training.startRoomDrill(5, "style");
+    if (!clean) attempts.quickRetry();
+    const attempt = game.room;
+    const before = coach.drillContractStats(5, "style").wins;
+    game.roomTime = elapsed;
     update(1 / 120);
-    if (room !== attempt || activeDrill?.mode !== "style") throw Error("R6 practice interrupted before the exit");
-    roomTime = elapsed;
+    if (game.room !== attempt || practice.activeDrill?.mode !== "style") throw Error("R6 practice interrupted before the exit");
+    game.roomTime = elapsed;
     const eligible = elapsed <= 35 && clean;
-    const partialTarget = routeCompassTarget();
-    const partialBeacons = activeRequirementKeys();
+    const partialTarget = coach.routeCompassTarget();
+    const partialBeacons = coach.activeRequirementKeys();
     if (eligible !== Boolean(partialTarget) || partialTarget?.label === "出口" || eligible !== Boolean(partialBeacons.length)
-      || (!eligible && !activeStyleProgress().includes("重练"))) {
+      || (!eligible && !coach.activeStyleProgress().includes("重练"))) {
       throw Error(`R6 unfinished at ${elapsed}s, clean=${clean}: compass ${partialTarget?.label}, beacons ${partialBeacons}`);
     }
-    for (const relay of room.entities.relays) relay.awakened = true;
-    for (const spring of room.entities.springs) spring.used = true;
-    Object.assign(roomTech, { relay: true, spring: true, springApex: true, gate: true, gatePhaseLanding: true });
-    const progress = activeStyleProgress();
-    const target = routeCompassTarget();
+    for (const relay of game.room.entities.relays) relay.awakened = true;
+    for (const spring of game.room.entities.springs) spring.used = true;
+    Object.assign(game.roomTech, { relay: true, spring: true, springApex: true, gate: true, gatePhaseLanding: true });
+    const progress = coach.activeStyleProgress();
+    const target = coach.routeCompassTarget();
     if (eligible ? !progress.includes("前往出口") || target?.label !== "出口"
       : !progress.includes("重练") || progress.includes("出口") || target) {
       throw Error(`R6 completed actions at ${elapsed}s, clean=${clean}: ${progress}, compass ${target?.label}`);
     }
     player.x = roomWorldWidth() + 4;
-    resolveRoomTransition();
-    if (drillContractStats(5, "style").wins !== before + Number(eligible) || roomIndex !== (eligible ? 6 : 5)) {
+    attempts.resolveRoomTransition();
+    if (coach.drillContractStats(5, "style").wins !== before + Number(eligible) || game.roomIndex !== (eligible ? 6 : 5)) {
       throw Error(`R6 exit disagrees with guidance at ${elapsed}s, clean=${clean}`);
     }
   }
@@ -99,19 +99,19 @@ function checkOldPeakStyleGuidance() {
 
 function checkOldPeakCampHint() {
   hardReset();
-  resetToStart(5);
-  updatePortraitBrief();
+  attempts.resetToStart(5);
+  hud.updateHud();
   const entrance = portraitRoomGoal.textContent;
-  const camp = room.entities.waypoints[0];
+  const camp = game.room.entities.waypoints[0];
   player.x = camp.x - player.w / 2;
   player.y = camp.y - player.h / 2;
-  updateEntities(0, { x: 0, y: 0 });
-  quickRetry();
+  interactions.updateEntities(0, { x: 0, y: 0 });
+  attempts.quickRetry();
   const retry = portraitRoomGoal.textContent;
   if (Math.abs(player.x + player.w / 2 - camp.x) > 1 || retry.includes("入口") || !retry.includes("破门")) {
     throw Error(`R6 camp retry should guide the player through the gate: ${retry}`);
   }
-  restartCurrentRoom();
+  attempts.restartCurrentRoom();
   if (!entrance.includes("入口弹簧") || portraitRoomGoal.textContent !== entrance) {
     throw Error(`R6 room restart should restore the entrance hint: ${portraitRoomGoal.textContent}`);
   }

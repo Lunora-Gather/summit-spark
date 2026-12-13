@@ -622,35 +622,9 @@ const spikeColors = [
   ["#563a3f","#a44c51","#ea8880"], ["#432935","#b54652","#ff9c90"],
   ["#3c414e","#985967","#dc9093"], ["#51364f","#a55b81","#efa2b9"]
 ];
-const spikeProfiles = [4, -2, 6, 1].map(lean =>
-  [17, 13, 20].map((split, variant) => [[0, split + 3], [split - 2, 32]].map(([a, b], i) => {
-    const foot = (a + b) / 2;
-    const tip = Math.max(2, Math.min(30, foot + lean + (i === 0 ? 2 : -2)));
-    const h = i === variant % 2 ? 1 : 6 + variant;
-    return { a, b, foot, tip, h };
-  }))
-);
-
-export function spikeIntersectsBox(direction, chapter, variant, x0, y0, x1, y1) {
-  // Undo the same quarter-turn as the sprite, then clip to this cell.
-  let left = x0, right = x1, base = y1;
-  if (direction === ">") { left = y0; right = y1; base = 32 - x0; }
-  if (direction === "<") { left = 32 - y1; right = 32 - y0; base = x1; }
-  if (direction === "v") { left = 32 - x1; right = 32 - x0; base = 32 - y0; }
-  if (x1 <= 0 || y1 <= 0 || x0 >= 32 || y0 >= 32) return false;
-  if (base > 29) return true;
-  for (const { a, b, tip, h } of spikeProfiles[chapter][variant]) {
-    if (base <= h) continue;
-    // A forgiving triangle inside the painted tooth, widest at the bottom of the box.
-    const t = (base - h) / (29 - h);
-    if (right > tip + (a + 2 - tip) * t && left < tip + (b - 2 - tip) * t) return true;
-  }
-  return false;
-}
-
-export function paintSpikes(g, chapter, variant) {
+export function paintSpikes(g, chapter, profile) {
   const [dark, middle, light] = spikeColors[chapter];
-  for (const { a, b, foot, tip, h } of spikeProfiles[chapter][variant]) {
+  for (const { a, b, foot, tip, h } of profile) {
     if (chapter === 0) {
       g.fillStyle = dark;
       g.beginPath();

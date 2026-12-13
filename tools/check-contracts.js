@@ -5,12 +5,20 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const js = fs.readFileSync(path.join(root, "public", "summit-spark.js"), "utf8");
+const js = require("./lib/runtime-graph.js").runtimeSource();
+const roomRuntime = fs.readFileSync(path.join(root, "public/modules/game/room-runtime.mjs"), "utf8");
+const controls = fs.readFileSync(path.join(root, "public/modules/systems/controls.mjs"), "utf8");
+const lifecycle = fs.readFileSync(path.join(root, "public/modules/systems/lifecycle.mjs"), "utf8");
+const playerArt = fs.readFileSync(path.join(root, "public", "modules", "game", "player-art.mjs"), "utf8");
+const scenery = fs.readFileSync(path.join(root, "public", "modules", "game", "scenery.mjs"), "utf8");
+const obstacles = fs.readFileSync(path.join(root, "public", "modules", "game", "obstacles.mjs"), "utf8");
 const coreFormat = fs.readFileSync(path.join(root, "public", "modules", "core", "format.mjs"), "utf8");
 const coreMath = fs.readFileSync(path.join(root, "public", "modules", "core", "math.mjs"), "utf8");
 const roomData = fs.readFileSync(path.join(root, "public", "modules", "game", "room-data.mjs"), "utf8");
 const worldModelModule = fs.readFileSync(path.join(root, "public", "modules", "game", "world-model.mjs"), "utf8");
 const landmarkProgressModule = fs.readFileSync(path.join(root, "public", "modules", "game", "landmark-progress.mjs"), "utf8");
+const audioModule = fs.readFileSync(path.join(root, "public/modules/systems/audio.mjs"), "utf8");
+const dialogsModule = fs.readFileSync(path.join(root, "public/modules/ui/dialogs.mjs"), "utf8");
 const audioCuesModule = fs.readFileSync(path.join(root, "public", "modules", "game", "audio-cues.mjs"), "utf8");
 const lumenProgressModule = fs.readFileSync(path.join(root, "public", "modules", "game", "lumen-progress.mjs"), "utf8");
 const storageModule = fs.readFileSync(path.join(root, "public", "modules", "systems", "storage.mjs"), "utf8");
@@ -193,7 +201,7 @@ if (!js.includes("drawDrillHud")) errors.push("drill HUD helper is missing");
 if (!js.includes("drillModeLabel")) errors.push("drill mode label helper is missing");
 if (!js.includes("drillSucceeded")) errors.push("drill variant success helper is missing");
 if (!js.includes("ROOM_STYLE_TRIALS")) errors.push("style difficulty trials are missing");
-if (!roomData.includes('{ top: "#294563", mid: "#66869c", low: "#c99b84", back: "#728b9c", midPeak: "#536f86", front: "#354c64"') || !js.includes("act === 0 ? 0.19 : 0.14") || !js.includes("[gateX + 27, gateX + 75].forEach((lanternX)")) errors.push("R1 should open with a bright dawn gradient, clear aerial perspective and restrained static gate lantern detail");
+if (!roomData.includes('{ top: "#294563", mid: "#66869c", low: "#c99b84", back: "#728b9c", midPeak: "#536f86", front: "#354c64"') || !scenery.includes("act === 0 ? 0.19 : 0.14") || !scenery.includes("[gateX + 27, gateX + 75].forEach((lanternX)")) errors.push("R1 should open with a bright dawn gradient, clear aerial perspective and restrained static gate lantern detail");
 if (!js.includes("styleTrialSucceeded")) errors.push("style trial success helper is missing");
 if (!js.includes("styleTrialReviewText")) errors.push("finish review must expose a Style trial card");
 if (!js.includes("drawRequirementBeacons")) errors.push("active Style/Expert drills should draw missing requirement beacons");
@@ -206,17 +214,17 @@ if (!js.includes("markRoomTech")) errors.push("room tech tracking helper is miss
 if (js.includes('data-finish-mode="auto"')) errors.push("finish review primary drill should resolve to a contract mode");
 if (!js.includes("actionVisual")) errors.push("action visual pulse state is missing");
 if (!js.includes("drawPlayerAura")) errors.push("player action aura helper is missing");
-if (!js.includes("ctx.scale(playerVisualScale, playerVisualScale)") || !js.includes("const playerVisualScale = isPortraitViewport() ? 1.38 : 1.09") || js.includes('const spawn = visualRatio("spawn", 0.32)') || js.includes('const spawnPulse = visualRatio("spawn", 0.32)')) errors.push("player should use a modest foot-anchored desktop scale plus a restrained portrait readability boost, without respawn aura rings");
+if (!playerArt.includes("ctx.scale(playerVisualScale, playerVisualScale)") || !playerArt.includes("const playerVisualScale = isPortraitViewport() ? 1.38 : 1.09") || playerArt.includes('const spawn = visualRatio("spawn", 0.32)') || playerArt.includes('const spawnPulse = visualRatio("spawn", 0.32)')) errors.push("player should use a modest foot-anchored desktop scale plus a restrained portrait readability boost, without respawn aura rings");
 if (!js.includes("respawn({ preserveInputBuffers: true });")
   || !js.includes("function respawn(options = {})")
-  || !js.includes('if (hasInputBuffer(player, "jump")) setInputBuffer(player, "jump", JUMP_BUFFER_TIME);')
-  || !js.includes('if (hasInputBuffer(player, "dash")) setInputBuffer(player, "dash", DASH_BUFFER_TIME);')
+  || !js.includes('jumpBuffer: options.preserveInputBuffers && hasInputBuffer(player, "jump") ? JUMP_BUFFER_TIME : 0')
+  || !js.includes('dashBuffer: options.preserveInputBuffers && hasInputBuffer(player, "dash") ? DASH_BUFFER_TIME : 0')
   || !js.includes("clearInputBuffers(player);")
   || !js.includes("dead ${player.deadTimer.toFixed(3)}")) {
   errors.push("automatic death recovery must retain only late buffered actions while manual retries clear stale input");
 }
-if (!/if \(chapterTransitionTicks > 0\) \{[\s\S]{0,320}updateBuffers\(fixedFrame\.step\);/.test(js)
-  || !js.includes("act ${(chapterTransitionTicks * FIXED_PHYSICS_STEP).toFixed(3)}")) {
+if (!/if \(game\.chapterTransitionTicks > 0\) \{[\s\S]{0,320}updateBuffers\(fixedFrame\.step\);/.test(js)
+  || !js.includes("act ${(game.chapterTransitionTicks * FIXED_PHYSICS_STEP).toFixed(3)}")) {
   errors.push("chapter transitions must keep shared input polling and normal buffer expiry active so stale actions expire while final-window actions connect");
 }
 if (!roomData.includes("export const CHAPTER_SURFACE_FEEDBACK = [")
@@ -247,44 +255,44 @@ if (!js.includes("recharge: 0")
   || !js.includes('if (restoreDashCharge()) triggerActionVisual("recharge", 0.26);')
   || !js.includes("const before = player.dashes;")
   || !js.includes("return player.dashes > before;")
-  || !js.includes('const recharge = visualRatio("recharge", 0.26);')
-  || !js.includes("ctx.ellipse(cx, player.y + player.h + 1.5")
-  || !js.includes("const strongest = Math.max(dash, spark, relay, prism, spring, springApex, recall, death, wall)")) {
+  || !playerArt.includes('const recharge = visualRatio("recharge", 0.26);')
+  || !playerArt.includes("ctx.ellipse(cx, player.y + player.h + 1.5")
+  || !playerArt.includes("const strongest = Math.max(dash, spark, relay, prism, spring, springApex, recall, death, wall)")) {
   errors.push("ground dash restoration must raise one quiet foot-only pulse without changing hair, status copy or the body aura");
 }
-if (!js.includes("const relayChainPath = [];")
-  || !js.includes("const chain = scoreRelayChain(relay);")
+if (!js.includes("relayChainPath: []")
+  || !js.includes("const chain = scoring.scoreRelayChain(relay);")
   || !js.includes("relayChainPath.push({ x: relay.x, y: relay.y });")
-  || !js.includes("if (relayChainPath.length > 4) relayChainPath.splice(0, relayChainPath.length - 4);")
+  || !js.includes("if (game.relayChainPath.length > 4) game.relayChainPath.splice(0, game.relayChainPath.length - 4);")
   || (js.match(/relayChainPath\.length = 0;/g) || []).length < 3
   || !js.includes("function drawActiveRelayThread(time)")
-  || !js.includes("drawRelayRoutes(time);\n    drawActiveRelayThread(time);\n    drawVelocityWake(time);")
-  || !js.includes("if (!prefersReducedMotion && !settings.calmEffects && !settings.lowPerformance)")
-  || !js.includes("path ${relayChainPath.length}")) {
+  || !js.includes("drawRelayRoutes(time);\n    entityArt.drawActiveRelayThread(time);\n    overlayArt.drawVelocityWake(time);")
+  || !js.includes("if (!view.prefersReducedMotion && !settings.calmEffects && !settings.lowPerformance)")
+  || !js.includes("path ${game.relayChainPath.length}")) {
   errors.push("Relay chains must own one bounded activation-order thread that clears with the existing chain lifecycle and respects comfort budgets");
 }
-if (!js.includes("awakened: false")
+if (!roomRuntime.includes("awakened: false")
   || !js.includes("relay.awakened = true;")
   || !js.includes("function relayLandmarkProgress()")
   || !js.includes("return oldPeakRelayLandmarkProgressData(")
   || !landmarkProgressModule.includes('"triple-link",\n  "switchback",\n  "broken-gate"')
   || !landmarkProgressModule.includes("return awakenedRelayProgress(relays);")
-  || !js.includes("function drawProgressiveLandmarkPath(points, progress)")
-  || !js.includes("function drawRelayLandmarkResponse(kind, progress, time, atmosphere)")
-  || !js.includes("drawRelayLandmarkResponse(landmark.kind, relayLandmarkProgress(), time, atmosphere);")
-  || !js.includes('"triple-link": [[-62, 16], [0, -22], [62, 16]]')
-  || !js.includes("prefersReducedMotion ? 0")
+  || !scenery.includes("function drawProgressiveLandmarkPath(points, progress)")
+  || !scenery.includes("function drawRelayLandmarkResponse(kind, progress, time, atmosphere,")
+  || !scenery.includes("drawRelayLandmarkResponse(landmark.kind, relayProgress, time, atmosphere, frame);")
+  || !scenery.includes('"triple-link": [[-62, 16], [0, -22], [62, 16]]')
+  || !scenery.includes("prefersReducedMotion ? 0")
   || !js.includes("relic ${relayLandmarkProgress().toFixed(2)}")) {
   errors.push("Old Peak landmarks must retain current-attempt Relay awakenings and answer with distinct bounded world-space paths");
 }
 if (!js.includes("function gateLandmarkProgress()")
   || !js.includes("return mountainGateLandmarkProgressData(kind, {")
   || !js.includes("return oldPeakRelayLandmarkProgressData(")
-  || !js.includes("function drawGateLandmarkResponse(kind, progress, time)")
-  || !js.includes("drawGateLandmarkResponse(landmark.kind, gateLandmarkProgress(), time);")
-  || !js.includes('"gate-steps": [[-82, 54], [-42, 54], [-42, 34], [-4, 34], [-4, 14], [35, 14], [35, -8], [78, -8]]')
-  || !js.includes('"relay-bridge": [[-100, 22], [-52, 48], [0, 12], [52, -18], [104, 10]]')
-  || !js.includes('"mist-springs": [[-58, 52], [-34, 30], [-10, 52], [14, 30], [38, 52], [62, 30], [34, -2], [0, -36]]')
+  || !scenery.includes("function drawGateLandmarkResponse(kind, progress, time,")
+  || !scenery.includes("drawGateLandmarkResponse(landmark.kind, gateProgress, time, frame);")
+  || !scenery.includes('"gate-steps": [[-82, 54], [-42, 54], [-42, 34], [-4, 34], [-4, 14], [35, 14], [35, -8], [78, -8]]')
+  || !scenery.includes('"relay-bridge": [[-100, 22], [-52, 48], [0, 12], [52, -18], [104, 10]]')
+  || !scenery.includes('"mist-springs": [[-58, 52], [-34, 30], [-10, 52], [14, 30], [38, 52], [62, 30], [34, -2], [0, -36]]')
   || !js.includes("gate ${gateLandmarkProgress().toFixed(2)}")
   || !landmarkProgressModule.includes('if (kind === "gate-steps") return roomTech.spark === true ? 1 : 0;')
   || !landmarkProgressModule.includes('if (kind === "relay-bridge") return awakenedRelayProgress(options?.relays);')
@@ -292,7 +300,7 @@ if (!js.includes("function gateLandmarkProgress()")
   || !landmarkProgressModule.includes("if (!OLD_PEAK_RELAY_KINDS.includes(kind)) return 0;")) {
   errors.push("Mountain Gate landmarks must answer R1 Spark, R2 unique Relays and the two-stage R3 spring-apex lesson through bounded attempt-local world paths");
 }
-if (!js.includes("ctx.lineWidth = 2.65") || !js.includes("ctx.lineWidth = 2.55") || !js.includes('const handSkin = "#d6aa8f"') || !js.includes("walling ? 1.3 : 1.15") || js.includes("ctx.arc(cx + player.wallDir * 12, y + 15, 2")) errors.push("player arms and muted hands should stay compact and wall grip must not add a duplicate glowing hand dot");
+if (!playerArt.includes("ctx.lineWidth = 2.65") || !playerArt.includes("ctx.lineWidth = 2.55") || !playerArt.includes('const handSkin = "#d6aa8f"') || !playerArt.includes("walling ? 1.3 : 1.15") || playerArt.includes("ctx.arc(cx + player.wallDir * 12, y + 15, 2")) errors.push("player arms and muted hands should stay compact and wall grip must not add a duplicate glowing hand dot");
 if (!js.includes("roomPurposeLabel")) errors.push("room purpose helper is missing");
 if (!js.includes("roomRouteLine")) errors.push("room route line helper is missing");
 if (!js.includes("routeLineCore")) errors.push("drill route line core helper is missing");
@@ -311,19 +319,19 @@ if (!uiPresentationModule.includes("export function saveArchiveSummaryData(")
   errors.push("save import previews and backup summaries must share the defensive UI-owned presentation model");
 }
 if (!js.includes("summitReviewCardsHtml")) errors.push("summit review card helper is missing");
-if (!js.includes("function runChapterSplits(") || !js.includes("function runChapterReview(") || !js.includes('reviewCardHtml("本轮分幕"') || !js.includes("runRoomTimes[roomIndex]")) errors.push("summit review must retain per-room timing and a quiet four-act breakdown");
-if (!js.includes("roomTimes: runRoomTimes.map(") || !js.includes("roomMistakes: roomMistakes.slice()") || !js.includes("chapterSplits: runChapterSplits().map(")) errors.push("diagnostics must expose current-run room and chapter evidence for full-pass tuning");
+if (!js.includes("function runChapterSplits(") || !js.includes("function runChapterReview(") || !js.includes('reviewCardHtml("本轮分幕"') || !js.includes("runRoomTimes[game.roomIndex]")) errors.push("summit review must retain per-room timing and a quiet four-act breakdown");
+if (!js.includes("roomTimes: game.runRoomTimes.map(") || !js.includes("roomMistakes: game.roomMistakes.slice()") || !js.includes("chapterSplits: summary.runChapterSplits().map(")) errors.push("diagnostics must expose current-run room and chapter evidence for full-pass tuning");
 if (!js.includes("function buildRunReport(")
   || !js.includes("function copyRunReport(")
   || !js.includes("const text = runReportTextData({")
-  || !js.includes("seconds: runRoomTimes[index]")
+  || !js.includes("seconds: game.runRoomTimes[index]")
   || !js.includes("data-copy-run-report")
   || !js.includes("__summitLastRunReport")
   || !uiPresentationModule.includes("export function runReportTextData(")
   || !uiPresentationModule.includes("export function runRoomReviewData(")
   || !uiPresentationModule.includes("export function lumenRunSummaryData(")
   || !uiPresentationModule.includes("所有微光，都抵达了山顶。")
-  || !js.includes("foundLumens: collected.size")
+  || !js.includes("foundLumens: game.collected.size")
   || !js.includes("completeWhisper: CHAPTER_EXPERIENCE.at(-1)?.resolve")
   || !js.includes("<em>微光</em><strong>${escapeHtml(lumens.label)}")
   || !js.includes("escapeHtml(lumens.whisper)")
@@ -352,10 +360,10 @@ if (!js.includes("PROFILE_KEY")) errors.push("long-term profile storage key is m
 if (!js.includes("LONG_TERM_CHALLENGES")) errors.push("long-term challenge definitions are missing");
 if (!js.includes("FLOW_CHALLENGE_TARGET = 900")) errors.push("Flow challenge target must stay reachable under the 999 flow cap");
 if (!js.includes('label: "整局 Flow"')
-  || !js.includes("profile.bestFlowPeak = Math.max(profile.bestFlowPeak, Math.floor(flowPeak));")
+  || !js.includes("profile.bestFlowPeak = Math.max(records.profile.bestFlowPeak, Math.floor(game.flowPeak));")
   || js.includes("Math.max(profile.bestFlowPeak, Math.floor(flowPeak), bestFlow)")
-  || !js.includes("createActiveChallengeData(challenge, profile.bestFlowPeak || 0)")
-  || !js.includes("bestFlow: profile.bestFlowPeak || 0")
+  || !js.includes("createActiveChallengeData(challenge, records.profile.bestFlowPeak || 0)")
+  || !js.includes("bestFlow: records.profile.bestFlowPeak || 0")
   || !trainingModule.includes("历史整局")
   || !trainingModule.includes("整局 Flow")) {
   errors.push("the full-route Flow challenge must use only summit-earned profile Flow, never Practice bestFlow");
@@ -365,21 +373,21 @@ if (!storageModule.includes("profile.summitClears <= 0")) errors.push("profile n
 if (!js.includes("recordSummitProfile")) errors.push("summit clear should update the long-term profile");
 if (!js.includes("chapterCompletionData")) errors.push("chapter completion data helper is missing");
 for (const helper of ["drillModeLabel", "drillModeShort", "routeSlotForMode", "routeSlotLabel", "routeSlotShort"]) {
-  if (!uiPresentationModule.includes(`export function ${helper}(`) || new RegExp(`\\bfunction\\s+${helper}\\s*\\(`).test(js)) {
+  if (!uiPresentationModule.includes(`export function ${helper}(`) || new RegExp(`\\bfunction\\s+${helper}\\s*\\(`).test(js.replace(uiPresentationModule, ""))) {
     errors.push(`Drill/route presentation helper ${helper} must have one UI-owned implementation`);
   }
 }
 if (/\bfunction\s+contractMode(?:Label|Short)\s*\(/.test(js)) errors.push("contract labels must reuse shared Drill mode presentation");
 if (!js.includes("updateChapterOverview")) errors.push("settings panel should expose chapter completion");
 if (!js.includes("challengeBoardItems")) errors.push("challenge board item helper is missing");
-if ((js.match(/challengeProgressSummaryData\(challengeBoardItems\(\)\)/g) || []).length < 3
+if ((js.match(/challengeProgressSummaryData\(coach\.challengeBoardItems\(\)\)/g) || []).length < 3
   || !uiPresentationModule.includes("export function challengeProgressSummaryData(")) errors.push("profile, diagnostics and summit review must share the UI-owned challenge summary");
 if (!js.includes("updateChallengeBoard")) errors.push("settings panel should expose long-term challenges");
 if (!js.includes("updateProfileSummary")) errors.push("settings panel should expose the long-term profile");
 if (!js.includes("startSummitChallenge")) errors.push("full-run challenge start helper is missing");
 if (!js.includes("challengeStartsRun")) errors.push("full-run challenge cards should not fall back to room drills");
 if (!js.includes('{ id: "lumens", label: "全微光"')
-  || !js.includes("profile.bestLumenCount = Math.max(profile.bestLumenCount, collected.size);")
+  || !js.includes("profile.bestLumenCount = Math.max(records.profile.bestLumenCount, game.collected.size);")
   || !js.includes('challenge.kind === "lumens"')
   || !storageModule.includes("bestLumenCount: 0")
   || !trainingModule.includes("最佳微光")) {
@@ -388,7 +396,7 @@ if (!js.includes('{ id: "lumens", label: "全微光"')
 if (!js.includes("activeChallengeState")) errors.push("active challenge state helper is missing");
 if (!js.includes("drawActiveChallengeHud")) errors.push("active challenge HUD is missing");
 if (!js.includes("activeChallengeReview")) errors.push("finish review should report the active challenge result");
-if (!js.includes("SOUND_PRESETS")) errors.push("sound presets are missing");
+if (!audioCuesModule.includes("export const SOUND_PRESETS") || !audioModule.includes("cues.SOUND_PRESETS")) errors.push("sound presets are missing");
 if (!js.includes("unlockAudio")) errors.push("audio unlock helper is missing");
 if (!js.includes("playSound")) errors.push("audio feedback helper is missing");
 if (!js.includes("playAudioTestPattern")) errors.push("audio settings should expose a test pattern");
@@ -402,7 +410,7 @@ if (!js.includes("function buildFeedbackTemplate(")
   || !uiPresentationModule.includes("export function feedbackTemplateTextData(")
   || /\bfunction\s+feedbackTypeLabel\s*\(/.test(js)) errors.push("feedback template copy must use the defensive UI-owned presentation model");
 if (!js.includes("copyFeedbackTemplate")) errors.push("feedback template copy helper is missing");
-if (!js.includes("return gamepadStatusTextData(lastGamepadStatus)")
+if (!js.includes("return gamepadStatusTextData(devices.status)")
   || !uiPresentationModule.includes("export function gamepadStatusTextData(")) errors.push("gamepad settings status must use the defensive UI-owned presentation model");
 if (!js.includes("SAVE_ARCHIVE_KIND")) errors.push("save archive kind guard is missing");
 if (!js.includes("buildSaveArchive")) errors.push("save archive export helper is missing");
@@ -415,8 +423,8 @@ if (!js.includes("writeNormalizedSaveArchive")) errors.push("save archive writer
 if (!js.includes("__summitLastSaveArchive")) errors.push("browser smoke needs a save archive hook");
 if (!js.includes("gamepadDiagnostics")) errors.push("gamepad compatibility diagnostics helper is missing");
 if (!js.includes("updateGamepadStatusOutput")) errors.push("settings panel should show non-sensitive gamepad status");
-if (!js.includes("isSettingsTextEntryTarget")) errors.push("settings text-entry hotkey isolation helper is missing");
-if (!js.includes('"TEXTAREA"')) errors.push("settings input isolation must include textarea controls");
+if (!controls.includes("isSettingsTextEntryTarget")) errors.push("settings text-entry hotkey isolation helper is missing");
+if (!controls.includes('"TEXTAREA"')) errors.push("settings input isolation must include textarea controls");
 if (!js.includes("__summitLastDiagnostics")) errors.push("browser smoke needs a diagnostics snapshot hook");
 if (!js.includes("No user identity, user agent, raw input history, replay path, or secrets.")) errors.push("diagnostics snapshot must state its privacy boundary");
 if (js.includes("navigator.userAgent")) errors.push("diagnostics snapshot must not collect user agent");
@@ -427,8 +435,7 @@ if (!js.includes("activeRouteContractData")) errors.push("route contract active-
 if (!js.includes("cancelActiveRouteContract")) errors.push("route contract interruption helper is missing");
 if (!js.includes("resumeRouteContract")) errors.push("route contract resume helper is missing");
 if (!js.includes("routeContractResumeStep")) errors.push("route contract resume step helper is missing");
-if (!js.includes("routeContractGeneration")) errors.push("route contract generation guard is missing");
-if (!js.includes("clearRouteContractStepTimer")) errors.push("route contract timer cleanup is missing");
+if (js.includes("routeContractStepTimer")) errors.push("route advancement should use simulation time");
 if (!js.includes("routeContractMatchesDrill")) errors.push("route retry should validate matching active contract state");
 if (!js.includes("routeContractSummaryText")) errors.push("route contracts should appear in practice reports and review");
 if (!js.includes("route-resume-badge")) errors.push("route resume card should expose an explicit continue badge");
@@ -449,7 +456,7 @@ if (!js.includes("storageHealthMessage")) errors.push("storage health feedback s
 if (!js.includes("maybeShowStorageRepairToast")) errors.push("storage repair should show a one-shot toast");
 if (!js.includes("wallSpark") || !js.includes("prismSpark")) errors.push("Spark variants are missing");
 if (!js.includes("triggerSparkVariantVisual")) errors.push("Wall/Prism Spark should keep distinct visual pulses");
-if (!js.includes("drawChapterResonance")) errors.push("chapter resonance environment feedback is missing");
+if (!scenery.includes("drawChapterResonance")) errors.push("chapter resonance environment feedback is missing");
 if (!js.includes("roomBriefHtml")) errors.push("room brief should expose structured overview markup");
 if (!js.includes("trackDrillStart")) errors.push("drill start tracker is missing");
 if (!js.includes("trackDrillClear")) errors.push("drill clear tracker is missing");
@@ -463,7 +470,7 @@ if (!js.includes("resetFocusStats")) errors.push("focus reset helper is missing"
 if (!js.includes("releaseAllInputs")) errors.push("settings input release helper is missing");
 if (!js.includes("syncSettingsVisibility")) errors.push("settings open state must sync aria-expanded and panel visibility");
 if (!js.includes("drawTimingGateCue")) errors.push("first-input timing gate helper should stay explicit");
-if (!js.includes("APEX_GRAVITY_MULT")) errors.push("apex gravity shaping is missing");
+if (!js.includes("physics.applyGravity(player, input, jumpHeld(), dt)")) errors.push("apex gravity shaping is missing");
 if (!js.includes("showFeelCue")) errors.push("feel window feedback helper is missing");
 if (!js.includes("drawFeelCue")) errors.push("feel cue renderer is missing");
 if (!js.includes("actionPulse.apex")) errors.push("apex input cue should be visible");
@@ -473,7 +480,7 @@ if (!js.includes("routeFocusData")) errors.push("route focus data helper is miss
 if (!js.includes("routeCompassTarget")) errors.push("route compass target helper is missing");
 if (!js.includes("drawRouteCompass")) errors.push("in-room route compass renderer is missing");
 if (!js.includes('ctx.setLineDash([6, 7])') || !js.includes('ctx.moveTo(-5, -5)') || !js.includes('ctx.fillStyle = CANVAS_PANEL_BG') || js.includes('ctx.fillStyle = "rgba(7,12,20,0.68)"')) errors.push("route compass should use a thin non-glowing chevron and mist label instead of a bright dashed arrow with a black tag");
-if (js.includes('!${') || !js.includes('` · 失误 ${current}`') || !js.includes('filter(Boolean).join(" · ")') || !js.includes("function drillPresentation(index, mode = \"auto\")") || !uiPresentationModule.includes('brief = `${target} · 路线：${routeCore(0)}`') || !js.includes('drillPresentation(target, "clean").brief') || !js.includes('const hudObjective = activeDrill.mode === "clean" ? routeLineCore(roomIndex, 0) : activeStyleProgress() || activeDrill.objective')) errors.push("player-facing training status should use natural mistake wording, separate target conditions from route advice, and avoid duplicate or contradictory clean claims");
+if (js.includes('!${') || !js.includes('` · 失误 ${current}`') || !js.includes("function drillPresentation(index, mode = \"auto\")") || !uiPresentationModule.includes('brief = `${target} · 路线：${routeCore(0)}`') || !js.includes('drillPresentation(target, "clean").brief') || !js.includes('let detail = mode === "clean" ? coach.routeLineCore(game.roomIndex, 0) : coach.activeStyleProgress() || practice.activeDrill.objective')) errors.push("player-facing training status should use natural mistake wording, separate target conditions from route advice, and avoid duplicate or contradictory clean claims");
 if (!js.includes("drawRouteFocusCue")) errors.push("route focus cue renderer is missing");
 if (!js.includes("showMasteryPopup")) errors.push("room mastery completion popup helper is missing");
 if (!js.includes("drawMasteryPopup")) errors.push("room mastery popup renderer is missing");
@@ -490,7 +497,7 @@ if (!js.includes("showGameTip")) errors.push("game tip helper is missing");
 if (!js.includes("configureCanvasBuffer")) errors.push("canvas clarity buffer helper is missing");
 if (!js.includes("function canvasBufferScale()") || !js.includes("const cssScale = Math.max(rect.width / W, rect.height / H);") || !js.includes("Math.min(CANVAS_BUFFER_SCALE_MAX, roundedUp)")) errors.push("normal canvas density should follow the responsive physical display size without unbounded buffers");
 if (!js.includes("if (settings.lowPerformance) return 1;") || !js.includes('syncComfortSettings();\n    configureCanvasBuffer();')) errors.push("low-performance changes must immediately rebuild the canvas at 1x density");
-const unbudgetedShadowBlurs = [...js.matchAll(/ctx\.shadowBlur\s*=\s*([^;\n]+);/g)]
+const unbudgetedShadowBlurs = [...(js + playerArt + scenery).matchAll(/ctx\.shadowBlur\s*=\s*([^;\n]+);/g)]
   .map((match) => match[1].trim())
   .filter((value) => value !== "0" && !value.startsWith("performanceShadowBlur("));
 if (!js.includes("function performanceShadowBlur(value)") || !js.includes("return settings.lowPerformance ? 0 : value;") || unbudgetedShadowBlurs.length) errors.push("every nonzero canvas shadow blur must collapse to zero in low-performance mode");
@@ -501,9 +508,9 @@ if (!js.includes("openStartTrainingPanel") || !js.includes("openSettingsPanel"))
 if (!js.includes("confirmFocusReset")) errors.push("focus reset should require confirmation");
 if (!js.includes("scheduleFocusResetExpiry")) errors.push("focus reset confirmation should expire visibly");
 if (!js.includes('focusResetButton.textContent = armed ? "确认清空" : "清空"')) errors.push("focus reset confirmation should use concise localized labels");
-if (!js.includes("panelReturnFocus") || !js.includes("trapPanelFocus") || !js.includes("panelFocusableElements")) errors.push("modal panel must trap Tab and restore its invoking control");
-if (!js.includes('closingPractice ? "练习面板已关闭" : "设置已关闭"')) errors.push("panel close status must match the active settings or practice mode");
-if (!js.includes("if (settingsVisible) {") || !js.includes("settingsPanel?.contains(document.activeElement)")) errors.push("game focus helper must not escape an open modal panel");
+if (!controls.includes("dialogs.trapTab(event)") || !dialogsModule.includes("function restoreFocus(") || !dialogsModule.includes("function focusableElementsWithin(")) errors.push("modal panel must trap Tab and restore its invoking control");
+if (!js.includes('closingMode === "practice" ? "练习面板已关闭"') || !js.includes('"账号已关闭" : "设置已关闭"')) errors.push("panel close status must match the active settings or practice mode");
+if (!dialogsModule.includes("if (mode) {") || !dialogsModule.includes("settingsPanel.contains(document.activeElement)")) errors.push("game focus helper must not escape an open modal panel");
 if ((js.match(/player\.dashes = 1;/g) || []).length) errors.push("dash restoration must go through restoreDashCharge so lumen reserve is preserved");
 if (!js.includes("drawCooldownRing")) errors.push("mechanic cooldown ring helper is missing");
 if (!js.includes('ctx.strokeStyle = "rgba(226, 236, 224, 0.82)"') || !js.includes("const streamSegments = settings.calmEffects ? 3 : 4") || !js.includes("ctx.moveTo(x - 6, arrowY + 4)") || js.includes("ctx.shadowBlur = settings.calmEffects ? 2 : 7") || !js.includes("settings.calmEffects ? 0.14 : 0.22")) errors.push("updrafts should use short non-glowing flow segments, one compact arrow, and restrained in-field particles");
@@ -519,7 +526,7 @@ if (indexHtml.includes('<div class="hud" aria-hidden="true">')) errors.push("set
 if (indexHtml.includes('<div class="meters" aria-hidden="true">')) errors.push("HUD counters should remain available to assistive tech");
 if (!indexHtml.includes('class="dash-meter" title="冲刺" data-meter-label="冲" role="progressbar" aria-label="冲刺储备" aria-valuemin="0" aria-valuemax="2"') || !indexHtml.includes('class="stamina-meter" title="体力" data-meter-label="体" role="progressbar" aria-label="攀墙体力" aria-valuemin="0" aria-valuemax="100"')) errors.push("critical HUD meters should expose standard localized progressbar semantics");
 if (!indexHtml.includes('data-meter-label="冲"') || !indexHtml.includes('data-meter-label="体"')) errors.push("compact HUD meters should remain semantically readable at gameplay scale");
-if (!js.includes('setElementText(lumenCount, `${found}/${totalLumens}`)') || !js.includes('setElementText(roomCount, `R${roomIndex + 1}/${maps.length}')) errors.push("HUD counters should expose restrained visual labels");
+if (!js.includes('setElementText(lumenCount, `${found}/${totalLumens}`)') || !js.includes('setElementText(roomCount, `R${game.roomIndex + 1}/${maps.length}')) errors.push("HUD counters should expose restrained visual labels");
 if (!indexHtml.includes('id="runTime" aria-label="总时间"')) errors.push("HUD counters need accessible labels");
 if (!indexHtml.includes('aria-controls="settingsPanel"')) errors.push("settings button must reference settings panel");
 if (!indexHtml.includes('aria-expanded="false"')) errors.push("settings button must expose collapsed state");
@@ -554,12 +561,12 @@ if (buildVersion && !indexHtml.includes("summit-spark.js?v=" + buildVersion)) er
 if (buildVersion && !js.includes("modules/core/format.mjs?v=" + buildVersion)) errors.push("runtime should version the core format module with the build version");
 if (buildVersion && !js.includes("modules/core/math.mjs?v=" + buildVersion)) errors.push("runtime should version the core math module with the build version");
 for (const helper of ["formatTime", "formatDelta", "formatLocalDateTime", "splitGrade", "escapeHtml"]) {
-  if (!coreFormat.includes(`export function ${helper}(`) || js.includes(`function ${helper}(`)) {
+  if (!coreFormat.includes(`export function ${helper}(`) || js.split(`function ${helper}(`).length !== 2) {
     errors.push(`pure helper ${helper} should have one exported implementation in the core format module`);
   }
 }
 for (const helper of ["aabb", "distRectPoint", "approach"]) {
-  if (!coreMath.includes(`export function ${helper}(`) || js.includes(`function ${helper}(`)) {
+  if (!coreMath.includes(`export function ${helper}(`) || js.split(`function ${helper}(`).length !== 2) {
     errors.push(`pure helper ${helper} should have one exported implementation in the core math module`);
   }
 }
@@ -612,10 +619,8 @@ if (!browserSmoke.includes("R7 player-relative updraft wake should exist only in
   errors.push("browser smoke must prove the authored R7 field toggles the player-relative wind wake on entry and exit");
 }
 if (!css.includes(".stage.low-performance #game") || !css.includes("-webkit-backdrop-filter: none;") || !browserSmoke.includes("low-performance mode should remove per-frame canvas filters and backdrop blurs")) errors.push("low-performance mode must remove canvas filter passes and live backdrop compositing");
-if (!js.includes("function writeStorageTransaction(entries)")
-  || !js.includes("writeStorageTransactionData(localStorage, entries)")
-  || !storageModule.includes("for (const [key] of entries) previous.set(key, storage.getItem(key));")
-  || !storageModule.includes("storage.removeItem(key);")
+if (!js.includes("progressStore.replace([")
+  || !storageModule.includes("writeStorageTransaction(storage, entries)")
   || !browserSmoke.includes("a partial save write must roll every imported key and the previous backup back before reporting failure")) errors.push("multi-key save imports must restore every previous value after a partial storage failure");
 if (!indexHtml.includes("viewport-fit=cover, interactive-widget=resizes-content") || !css.includes("env(safe-area-inset-left, 0px)") || !css.includes("env(safe-area-inset-right, 0px)") || !browserSmoke.includes("account drawer must remain bounded and its focused field reachable after a mobile keyboard resize")) errors.push("mobile entry and settings must honor all safe-area edges and keyboard-resized viewports");
 if (!css.includes(".settings-panel.mode-settings {\n    bottom: auto;")
@@ -661,14 +666,14 @@ if (!storageModule.includes("export function saveArchiveSyncKeyData(")
   || js.includes("archiveFingerprint(")
   || js.includes("Math.imul(hash, 16777619)")) errors.push("cloud equality and upload deduplication must use exact canonical save content instead of a collision-prone 32-bit fingerprint");
 if (!indexHtml.includes('id="accountAuthTabs" role="group" aria-label="登录方式"') || indexHtml.includes('role="tablist"') || indexHtml.includes('role="tab"') || !indexHtml.includes('data-auth-mode="code" aria-pressed="true"') || !indexHtml.includes('id="accountEmail" name="email"') || !indexHtml.includes('id="accountNewPassword" name="new-password" type="password" autocomplete="new-password" minlength="8" aria-label="新密码"') || !indexHtml.includes('id="accountOldPassword" name="old-password" type="password" autocomplete="current-password" aria-label="原密码（已有密码时填写）"') || !indexHtml.includes('aria-describedby="accountStatus"') || !js.includes('button.setAttribute("aria-pressed", String(active));') || js.includes('button.setAttribute("aria-selected", String(active));') || !browserSmoke.includes("account login mode should expose segmented-button semantics and autofill-ready described fields") || !browserSmoke.includes("accessibleName")) errors.push("account login choices and all five fields must expose unique real labels, autofill purposes and live status descriptions");
-if ((indexHtml.match(/class="settings-group-chevron" aria-hidden="true"/g) || []).length !== 8 || !indexHtml.includes('<summary aria-expanded="false">') || !css.includes(".settings-group summary > .settings-group-chevron") || !css.includes(".settings-group[open] > summary::after") || !css.includes("content: none;") || !js.includes("function syncSettingsGroupDisclosure(group)") || !js.includes('setAttribute("aria-expanded", String(group.open))') || !browserSmoke.includes("settings disclosures should keep decorative chevrons out of accessible names and expose collapsed state")) errors.push("settings disclosures must expose synchronized expanded state while keeping every decorative chevron out of accessible names");
-if ((js.match(/class="review-more-chevron" aria-hidden="true"/g) || []).length !== 2 || !js.includes("function syncReviewDisclosure(details)") || !js.includes('event.target.matches(".review-more")') || !css.includes(".review-more summary > .review-more-chevron") || !css.includes(".review-more[open] summary::after") || !browserSmoke.includes("finish review disclosures should synchronize expanded state while keeping their rotating chevron decorative")) errors.push("finish review disclosures must keep generated symbols out of accessible names and synchronize their expanded state");
-if (!js.includes("function finishDialogVisible()") || !js.includes("function trapFinishFocus(event)") || !js.includes('finishDialogVisible() && event.code === "Tab"') || !browserSmoke.includes("finish dialog should trap forward and backward Tab focus inside its modal surface")) errors.push("the modal summit review must trap forward and backward keyboard focus inside the finish overlay");
+if ((indexHtml.match(/class="settings-group-chevron" aria-hidden="true"/g) || []).length !== 8 || !indexHtml.includes('<summary aria-expanded="false">') || !css.includes(".settings-group summary > .settings-group-chevron") || !css.includes(".settings-group[open] > summary::after") || !css.includes("content: none;") || !dialogsModule.includes("function syncDisclosure(group)") || !dialogsModule.includes('setAttribute("aria-expanded", String(group.open))') || !browserSmoke.includes("settings disclosures should keep decorative chevrons out of accessible names and expose collapsed state")) errors.push("settings disclosures must expose synchronized expanded state while keeping every decorative chevron out of accessible names");
+if ((js.match(/class="review-more-chevron" aria-hidden="true"/g) || []).length !== 2 || !dialogsModule.includes("syncDisclosure(event.target)") || !dialogsModule.includes('event.target.matches(".review-more")') || !css.includes(".review-more summary > .review-more-chevron") || !css.includes(".review-more[open] summary::after") || !browserSmoke.includes("finish review disclosures should synchronize expanded state while keeping their rotating chevron decorative")) errors.push("finish review disclosures must keep generated symbols out of accessible names and synchronize their expanded state");
+if (!dialogsModule.includes('overlay.classList.contains("finish-overlay")') || !dialogsModule.includes("function trapTab(event)") || !controls.includes('event.code === "Tab" && dialogs.trapTab(event)') || !browserSmoke.includes("finish dialog should trap forward and backward Tab focus inside its modal surface")) errors.push("the modal summit review must trap forward and backward keyboard focus inside the finish overlay");
 if (!js.includes('overlay.classList.remove("finish-overlay")') || !js.includes('overlay.removeAttribute("aria-modal")') || !js.includes('overlay.removeAttribute("aria-labelledby")') || !js.includes('overlay.removeAttribute("role")') || !browserSmoke.includes("finish restart should clear modal semantics and return focus to the second run")) errors.push("restarting after the summit must fully retire finish-dialog semantics and restore gameplay focus");
-if (!js.includes("function focusVisibleOverlaySurface()") || !js.includes("focusableElementsWithin(overlay)[0]") || (js.match(/focusVisibleOverlaySurface\(\)/g) || []).length < 3 || !js.includes("const returnTarget = panelReturnFocus;") || !browserSmoke.includes("outside settings dismissal above the finish review should restore focus to the visible modal title") || !browserSmoke.includes("immediate outside account dismissal should stay on its visible entry trigger after delayed focus work")) errors.push("settings dismissal over a start or finish overlay must restore focus to its live trigger or another currently rendered overlay control");
-if (!indexHtml.includes('id="settingsBackdrop" aria-hidden="true"') || !css.includes(".settings-backdrop") || !js.includes('settingsBackdrop?.addEventListener("click", closeSettingsFromBackdrop)') || !js.includes("function pointHitsVisibleElement") || !js.includes("panelReturnFocus = practiceTrigger;") || !js.includes("panelReturnFocus = startAccountButton;") || !browserSmoke.includes("outside start-button region closes without click-through") || !browserSmoke.includes("switched practice panel closes to its actual trigger") || !browserSmoke.includes("switched account panel closes to its actual trigger")) errors.push("settings must use a real non-inert backdrop that blocks click-through, switches intended outside actions and transfers return-focus ownership to the actual trigger");
+if (!dialogsModule.includes('focus(overlay.querySelector("#finishTitle"))') || !dialogsModule.includes("focusableElementsWithin(overlay)[0]") || !js.includes("dialogs.restoreFocus(previous, deferFocus)") || !browserSmoke.includes("outside settings dismissal above the finish review should restore focus to the visible modal title") || !browserSmoke.includes("immediate outside account dismissal should stay on its visible entry trigger after delayed focus work")) errors.push("settings dismissal over a start or finish overlay must restore focus to its live trigger or another currently rendered overlay control");
+if (!indexHtml.includes('id="settingsBackdrop" aria-hidden="true"') || !css.includes(".settings-backdrop") || !js.includes('settingsBackdrop?.addEventListener("click", closeSettingsFromBackdrop)') || !js.includes("function pointHitsVisibleElement") || !js.includes('openPanel("practice", practiceTrigger)') || !js.includes("currentTarget: startAccountButton") || !browserSmoke.includes("outside start-button region closes without click-through") || !browserSmoke.includes("switched practice panel closes to its actual trigger") || !browserSmoke.includes("switched account panel closes to its actual trigger")) errors.push("settings must use a real non-inert backdrop that blocks click-through, switches intended outside actions and transfers return-focus ownership to the actual trigger");
 if (!css.includes("color: #526970;") || !css.includes("font-size: 10.5px;") || !css.includes("color: #4f6871;") || !browserSmoke.includes('["binding section title"') || !browserSmoke.includes('["disclosure chevron"') || !browserSmoke.includes("const effectiveBackground") || !browserSmoke.includes("mobile exposed backdrop tap dismisses without click-through")) errors.push("binding section titles and disclosure chevrons must meet accurate composited contrast checks, while mobile touch must cover exposed backdrop dismissal without click-through");
-if (!indexHtml.includes('id="settingsPanel" role="dialog" aria-labelledby="panelTitle" aria-modal="true" aria-hidden="true" inert') || !js.includes('if (settingsVisible) settingsPanel?.removeAttribute("inert")') || !js.includes('else settingsPanel?.setAttribute("inert", "")') || !js.includes('if (!settingsVisible || panelMode !== "settings" || !accountFocused || !accountGroup.open) return;')) errors.push("the closed settings dialog must remain inert and delayed account focus must not re-enter it after dismissal");
+if (!indexHtml.includes('id="settingsPanel" role="dialog" aria-labelledby="panelTitle" aria-modal="true" aria-hidden="true" inert') || !dialogsModule.includes('settingsPanel.toggleAttribute("inert", !visible)') || !js.includes('session !== dialogs.session || dialogs.mode !== "account" || !accountGroup.open')) errors.push("the closed settings dialog must remain inert and delayed account focus must not re-enter it after dismissal");
 if (!js.includes("let accountSessionGeneration = 0;") || !js.includes("const sessionIsCurrent = () => expectedGeneration === accountSessionGeneration") || !js.includes("if (!sessionIsCurrent()) return;") || !browserSmoke.includes("late cloud inspection after logout must not revive stale account state")) errors.push("cloud inspection responses must be scoped to the account session generation that started them");
 if (!js.includes("let cloudInspectionPending = false;") || !js.includes("let cloudRemoteUsable = false;") || !js.includes("function syncCloudActionAvailability()") || !js.includes("cloudSyncBusy || cloudInspectionPending") || !browserSmoke.includes("pending cloud inspection must report checking and lock destructive cloud actions")) errors.push("cloud actions must remain locked and accurately labelled until remote inspection completes");
 if (!js.includes("let cloudUploadPermitted = false;") || !js.includes("cloudInspectionPending || !cloudUploadPermitted") || !browserSmoke.includes("failed cloud inspection must keep both replacement actions locked") || !browserSmoke.includes("corrupt cloud archive should allow explicit repair upload but block download")) errors.push("unknown and confirmed-corrupt remote states must expose distinct safe upload/download permissions");
@@ -724,12 +729,12 @@ if (!css.includes("review-roadmap")) errors.push("finish review roadmap styling 
 if (!css.includes("roadmap-row")) errors.push("finish review roadmap rows are missing");
 if (!css.includes("settings-body")) errors.push("settings panel should use the refined cockpit layout");
 if (!css.includes("settings-group")) errors.push("settings grouped disclosure styling is missing");
-if (!js.includes("drawMountainLayer(0, atmosphere.back, atmosphere)")
-  || !js.includes("drawMountainLayer(1, atmosphere.midPeak, atmosphere)")
-  || !js.includes("drawMountainLayer(2, atmosphere.front, atmosphere)")
-  || !js.includes("const heights = profiles[chapter]")
-  || !js.includes("roomWorldWidth() * 0.22")
-  || !js.includes("ctx.fill(layer.faces)")) {
+if (!scenery.includes("drawMountainLayer(0, atmosphere.back, atmosphere, cameraX)")
+  || !scenery.includes("drawMountainLayer(1, atmosphere.midPeak, atmosphere, cameraX)")
+  || !scenery.includes("drawMountainLayer(2, atmosphere.front, atmosphere, cameraX)")
+  || !scenery.includes("const heights = profiles[chapter]")
+  || !scenery.includes("worldWidth * 0.22")
+  || !scenery.includes("ctx.fill(layer.faces)")) {
   errors.push("chapter ridges need three faceted depth planes extending across the camera travel");
 }
 if (!css.includes("P117: quiet right-side tools and a cohesive mist-sheet panel") || !css.includes(".hud-actions {\n  gap: 7px;") || !css.includes("border-color: transparent;\n  background: none;\n  box-shadow: none;")) errors.push("practice/settings should retain unboxed HUD tools and the shared mist-sheet foundation");
@@ -745,7 +750,7 @@ if (!css.includes("start-panel")) errors.push("start overlay should use the refi
 if (!js.includes("markAppReady")) errors.push("start overlay needs a JS-ready marker");
 if (!js.includes("grabLatched")) errors.push("toggle grab mode state is missing");
 if (!js.includes("updateGrabModeState")) errors.push("toggle grab mode update helper is missing");
-if (!js.includes("rawGrabHeld")) errors.push("raw grab input helper is missing");
+if (!js.includes('devices.held("grab")')) errors.push("raw grab input helper is missing");
 if (!js.includes('grabMode: "hold"')) errors.push("settings should default grab mode to hold");
 if (!js.includes("GAMEPAD_DEADZONE_DEFAULT")) errors.push("gamepad deadzone defaults are missing");
 if (!js.includes("clampGamepadDeadzone")) errors.push("gamepad deadzone normalization helper is missing");
@@ -763,21 +768,21 @@ if (!storageModule.includes("function repairRoomFocusRelationships(")
 }
 if (js.includes("function showClearPopup(")) errors.push("room completion must not restore a duplicate CLEAR/CLEAN focus popup");
 if (!js.includes("首通 ${formatTime(result.elapsed)}") || !js.includes("PB ${formatTime(result.elapsed)}") || !js.includes("本房 ${formatTime(result.elapsed)}")) errors.push("room completion should report actual time with an explicit first-clear/PB/current-run reference");
-if (!js.includes("function updateAmbientMusic(")
+if (!audioModule.includes("function updateAmbientMusic(")
   || !js.includes('import("./modules/game/audio-cues.mjs?v=')
   || !audioCuesModule.includes("export const CHAPTER_AUDIO_PROFILES")
   || !audioCuesModule.includes("export function ambientChapterCueData(")
   || !audioCuesModule.includes("export function chapterEntryCueData(")
   || !audioCuesModule.includes("export function summitCueData(")) errors.push("chapter audio identities and transition cadence are missing");
-if (!js.includes("ROOM_WHISPERS") || !js.includes('const hairColor = "#294657"') || js.includes("function drawPlayerRibbon(")) errors.push("classic fixed-hair climber or room atmosphere copy is missing");
+if (!js.includes("ROOM_WHISPERS") || !playerArt.includes('const hairColor = "#294657"') || playerArt.includes("function drawPlayerRibbon(")) errors.push("classic fixed-hair climber or room atmosphere copy is missing");
 if (!roomData.includes("export const ROOM_CHAPTER_INDEXES = [0, 0, 0, 1, 1, 1, 2, 2, 3, 3];")
   || !roomData.includes("export const CHAPTER_START_ROOMS = [0, 3, 6, 8];")
   || !js.includes("const chapter = ROOM_CHAPTER_INDEXES[index];")
-  || !js.includes("roomIntroTimer = roomIntroDuration(0);\n    startOpeningGuide();\n    clearTransientTrainingResults();")
-  || !js.includes("openingGuideActive = false;\n    roomIntroTimer = roomIntroDuration(index);\n    routeCueTimer = 0;")
+  || !js.includes("roomIntroTimer = roomIntroDuration(0);\n    startOpeningGuide();\n    practicePanel.clearTransientTrainingResults();")
+  || !js.includes("openingGuideActive = false;\n    game.roomIntroTimer = roomIntroDuration(index);\n    cues.routeCueTimer = 0;")
   || !js.includes('function openingActStatus(prefix = "游戏开始")')
   || !js.includes('setGameStatus(openingActStatus("游戏重开"));')
-  || !js.includes("CHAPTER_START_ROOMS[0] === roomIndex")
+  || !js.includes("CHAPTER_START_ROOMS[0] === game.roomIndex")
   || !js.includes("`${openingChapter.title} · ${openingChapter.vow}`")
   || !js.includes("fitText(subline, width - 18)")) {
   errors.push("chapter ownership and the non-blocking first-act opening must stay canonical and visible");
@@ -788,27 +793,27 @@ if (!js.includes("function chapterTransitionResultText(")
   || !uiPresentationModule.includes("export function chapterTransitionResultTextData(")
   || !uiPresentationModule.includes("export function summitChapterResultTextData(")
   || !js.includes("chapterTransitionFromResult")) errors.push("chapter closure should reuse the UI-owned current-run time, mistake and partial-coverage presentation model");
-if (!js.includes("function drawChapterWeather(") || !js.includes("chapterIndexForRoom(roomIndex)")) errors.push("each chapter needs a distinct environmental motion language");
-if (!js.includes("function beginSummitReveal(") || !js.includes("function finishSummitReveal(") || !js.includes("pendingSummitResult !== expectedResult") || !js.includes("function drawSummitReveal(") || !js.includes("SUMMIT_REVEAL_TIME") || !js.includes("summitReveal: summitRevealTimer > 0")) errors.push("the summit must pause for a testable in-world reveal and safely reach review even when animation frames are throttled");
-if (!js.includes("summitChapterResult = chapterResultForTransition(") || !js.includes("summitChapterResultText(summitChapterResult)") || !js.includes("clearSplitPopup();\n    clearMasteryPopup();\n    clearFocusPopup();")) errors.push("summit reveal should absorb final-act evidence instead of hiding expiring room-result overlays");
+if (!scenery.includes("function drawChapterWeather(") || !js.includes("chapterIndexForRoom(game.roomIndex)")) errors.push("each chapter needs a distinct environmental motion language");
+if (!js.includes("function beginSummitReveal(") || !js.includes("function finishSummitReveal(") || !js.includes("pendingSummitResult !== expectedResult") || !js.includes("function drawSummitReveal(") || !js.includes("SUMMIT_REVEAL_TIME") || !js.includes("summitReveal: game.summitRevealTimer > 0")) errors.push("the summit must pause for a testable in-world reveal and safely reach review even when animation frames are throttled");
+if (!js.includes("summitChapterResult = attempts.chapterResultForTransition(") || !js.includes("summitChapterResultText(game.summitChapterResult)") || !js.includes("clearSplitPopup();\n    notices.clearMasteryPopup();\n    notices.clearFocusPopup();")) errors.push("summit reveal should absorb final-act evidence instead of hiding expiring room-result overlays");
 if (!uiPresentationModule.includes("export function postRunReviewData(") || !js.includes("function currentRunReviewData(") || !js.includes('reviewCardHtml("本轮最大损失"') || !js.includes("postRunTrainingAdvice(runPlan)")) errors.push("summit review should derive its next Drill and largest loss from current-run evidence");
 if (!uiPresentationModule.includes("export function fullRunRecordEligibilityData(")
-  || !js.includes("let runStartedAsFullRoute = true;")
-  || !js.includes("runStartedAsFullRoute = false;")
+  || !js.includes("runStartedAsFullRoute: true")
+  || !js.includes("resetRunState(false);") || !js.includes("runStartedAsFullRoute: fullRoute")
   || !js.includes("const fullRunResult = fullRunRecordEligibilityData({")
   || !js.includes("if (fullRunResult.eligible) recordSummitProfile();")
   || !js.includes("partial: !fullRunResult.complete")
   || !js.includes("练习登顶，不计总纪录")) {
   errors.push("summit profile and total-time records must require a full-route origin plus current-run ten-room coverage");
 }
-if (!js.includes("player.inUpdraft = true") || !js.includes("const windborne = Boolean(player.inUpdraft)") || !js.includes("windborne,")) errors.push("the fixed-hair climber needs a restrained body-level updraft response without recoloring the hair");
+if (!js.includes("player.inUpdraft = true") || !playerArt.includes("const windborne = Boolean(player.inUpdraft)") || !playerArt.includes("windborne,")) errors.push("the fixed-hair climber needs a restrained body-level updraft response without recoloring the hair");
 if (!js.includes("drawUpdraftPlayerWake(fieldBounds, motionTime, pulse);")
   || !js.includes("function drawUpdraftPlayerWake(fieldBounds, time, pulse)")
   || !js.includes("if (!player.inUpdraft || !aabb(getPlayerBox(), fieldBounds)) return;")
   || !js.includes("player.x + player.w / 2")
   || !js.includes("(-player.vy + 180) / 520")
   || !js.includes("for (const side of [-1, 1])")
-  || !js.includes("if (!prefersReducedMotion && !settings.calmEffects && !settings.lowPerformance)")
+  || !js.includes("if (!view.prefersReducedMotion && !settings.calmEffects && !settings.lowPerformance)")
   || !js.includes("wind ${player.inUpdraft ? 1 : 0}")
   || js.indexOf("drawEntities(time);") > js.indexOf("if (player.deadTimer <= 0) drawPlayer(time);")) {
   errors.push("an occupied updraft must draw one player-relative paired wake behind the climber with bounded comfort fallbacks");
@@ -818,41 +823,34 @@ if (!js.includes("drawActiveEchoMemory(anchor, time);")
   || !js.includes("(distance - 48) / 260")
   || !js.includes("20 + separation * 5 + breathe * 2")
   || !js.includes("prefersReducedMotion ? 0.45")
-  || !js.includes("recall ${echoAnchor && echoAnchor.room === roomIndex && recallCooldown <= 0")
+  || !js.includes("recall ${game.echoAnchor && game.echoAnchor.room === game.roomIndex && game.recallCooldown <= 0")
   || js.indexOf("drawEntities(time);") > js.indexOf("if (player.deadTimer <= 0) drawPlayer(time);")
   || js.includes("ctx.moveTo(anchor.x, anchor.y);")
   || js.includes("ctx.lineTo(player.x + player.w / 2, player.y + player.h / 2);")) {
   errors.push("Echo readiness must stay as a bounded local anchor memory instead of a persistent room-spanning tether");
 }
-if (!js.includes("drawSummitConstellation(ambientTime, atmosphere);")
-  || !js.includes("function drawSummitConstellation(time, atmosphere)")
+if (!scenery.includes("drawSummitConstellation(ambientTime, atmosphere, frame);")
+  || !scenery.includes("function drawSummitConstellation(time, atmosphere,")
   || !js.includes("collected.size / totalLumens")
-  || !js.includes("const segmentProgress = progress * (stars.length - 1);")
-  || !js.includes("Math.max(0, Math.min(1, segmentProgress - i))")
-  || !js.includes("if (progress <= 0)")
-  || !js.includes("prefersReducedMotion ? 0")
-  || !js.includes("lumen ${collected.size}/${totalLumens}  sky ${roomIndex >= 8")) {
+  || !scenery.includes("const segmentProgress = progress * (stars.length - 1);")
+  || !scenery.includes("Math.max(0, Math.min(1, segmentProgress - i))")
+  || !scenery.includes("if (progress <= 0)")
+  || !scenery.includes("prefersReducedMotion ? 0")
+  || !js.includes("lumen ${game.collected.size}/${totalLumens}  sky ${game.roomIndex >= 8")) {
   errors.push("Star Summit's existing constellation must continuously reflect current-run Lumen progress without becoming another UI counter");
 }
-if (!js.includes("const CRUMBLE_RIPPLE_DELAY = 0.065;")
-  || !js.includes("rippleDelay: 0")
-  || !js.includes("rippleDelayMax: 0")
-  || !js.includes("rippleOrder: 0")
-  || !js.includes("function activeCrumbleStrip(origin)")
-  || !js.includes("if (chapterIndexForRoom(roomIndex) !== 2) return [origin];")
-  || !js.includes("room.entities.crumble.get(`${x}:${origin.y}`)")
-  || !js.includes("function armCrumbleStrip(origin)")
-  || !js.includes("block.rippleDelay = order * CRUMBLE_RIPPLE_DELAY;")
-  || !js.includes("if (block.rippleDelay > 0) continue;")
+if (!obstacles.includes("export const CRUMBLE_RIPPLE_DELAY = 0.065;")
+  || !roomRuntime.includes("createCrumbleBlock(x, y)")
+  || !js.includes("obstacles.advance(game.room, player, chapterIndexForRoom(game.roomIndex), dt)")
   || !js.includes("const queued = block?.rippleDelay > 0")
   || !js.includes("paintIceStress(ctx, variant, queued, fracture, block.rippleDirection)")
-  || !js.includes('name === "land" || name === "crumble"')
+  || !audioModule.includes('name === "land" || name === "crumble"')
   || !js.includes("q${crumble.queued} a${crumble.armed}")) {
   errors.push("Wind Gorge crumble strips must ripple only through contiguous same-row tiles while queued collision, full warnings and bounded audio remain intact");
 }
 if (!js.includes("const SPRING_APEX_WINDOW = 0.62;")
   || !js.includes("const SPRING_APEX_SPEED = 150;")
-  || !js.includes("springLaunchTimer: 0")
+  || !roomRuntime.includes("springLaunchTimer: 0")
   || !js.includes("player.springLaunchTimer = SPRING_APEX_WINDOW;")
   || !js.includes("player.onGround = false;\n        player.wasGrounded = false;\n        player.vy = -720;")
   || !js.includes("const springApex = player.springLaunchTimer > 0")
@@ -861,8 +859,8 @@ if (!js.includes("const SPRING_APEX_WINDOW = 0.62;")
   || !js.includes('markRoomTech("springApex")')
   || !js.includes('showFeelCue("SPRING APEX", "顶点冲刺"')
   || !js.includes('triggerActionVisual("springApex", 0.34)')
-  || !js.includes("function drawPlayerAura(time)")
-  || !js.includes("const springApex = visualRatio(\"springApex\", 0.34);")
+  || !playerArt.includes("function drawPlayerAura(time)")
+  || !playerArt.includes("const springApex = visualRatio(\"springApex\", 0.34);")
   || !js.includes("spring apex ${player.springLaunchTimer.toFixed(3)} hit")
   || !js.includes("const dashSpeed = DASH_SPEED * (player.overdrive > 0 ? OVERDRIVE_DASH_MULT : 1);")) {
   errors.push("spring apex dashes must recognize the authored timing without changing dash physics, then close the loop through Flow, world feedback and diagnostics");
@@ -884,9 +882,9 @@ if (!js.includes("function createCurrentSaveBackup")
   || !js.includes("[SAVE_BACKUP_KEY, JSON.stringify(backup)]")
   || !browserSmoke.includes('"summit-spark-save-backup",')
   || !browserSmoke.includes("roll every imported key and the previous backup back")) errors.push("save import must create its backup inside the same rollback transaction as every replaced save key");
-if (!js.includes("restoreSaveBackup") || !js.includes("updateSaveBackupStatus") || !js.includes("panelMode")) errors.push("p23 practice/settings split and backup restore helpers are missing");
-if (!js.includes("drawPlayerStateFrame")) errors.push("player state silhouette helper is missing");
-if (js.includes("const hairRgb") || js.includes("for (let i = player.hair.length - 1; i > 0; i--)")) errors.push("player hair must remain part of the head silhouette instead of becoming a detached line after jumping");
+if (!js.includes("restoreSaveBackup") || !js.includes("updateSaveBackupStatus") || !js.includes("dialogs.mode")) errors.push("p23 practice/settings split and backup restore helpers are missing");
+if (!playerArt.includes("drawPlayerStateFrame")) errors.push("player state silhouette helper is missing");
+if (playerArt.includes("const hairRgb") || js.includes("player.hair")) errors.push("player hair must remain part of the head silhouette instead of becoming a detached line after jumping");
 if (!js.includes("function paceFeedbackActive()") || !js.includes("!paceFeedbackActive()")) errors.push("the large pace ribbon must stay inside explicit pace, route, Feel, or pace-challenge sessions");
 for (const deadFunction of [
   "activeDrillText",
@@ -908,17 +906,17 @@ for (const deadFunction of [
 ]) {
   if (js.includes(`function ${deadFunction}(`)) errors.push("runtime should not restore consumerless helper " + deadFunction);
 }
-if (!js.includes("drawRouteFocusCue(time);\n    drawFeelCue(time);")
+if (!js.includes("drawRouteFocusCue(time);\n    overlayArt.drawFeelCue(time);")
   || !js.includes("setGameStatus(`${cue.title}：${cue.detail}`)")
   || js.includes("triggerSparkVariantVisual(variant);\n    showFeelCue(")) {
   errors.push("one-shot mechanic cues should render and announce without restoring per-Spark text noise");
 }
-if (!js.includes('const outline = "rgba(31, 66, 82, 0.58)"') || js.includes('const outline = "#162233"')) errors.push("player edges should use a soft blue local edge instead of a small black sticker outline");
-if (js.includes("if (apex > 0) {") || !js.includes("if (!practiceVisualsActive() || player.deadTimer > 0")) errors.push("free climbing must not show an apex line or a permanent dash-aim guide around the player");
-if (js.includes("if (jump > 0) {") || js.includes("cy - 28 - lift")) errors.push("jumping must read through character motion rather than a floating chevron above the head");
-if (!js.includes("const riseTuck = Math.max(0, Math.min(1, -player.vy / 420))") || !js.includes("const fallExtend = Math.max(0, Math.min(1, player.vy / 520))") || !js.includes("const leadKneeX = 2.75 + riseTuck * 0.5 - fallExtend * 0.15") || !js.includes("const rearKneeX = -2.65 - riseTuck * 0.45 + fallExtend * 0.2") || !js.includes("ctx.translate(cx, y + 21)") || !js.includes("ctx.globalAlpha = 0.76") || !js.includes("ctx.lineWidth = 2.65") || !js.includes("ctx.lineWidth = 3.05") || !js.includes('leadLegTone.addColorStop(1, "#477988")') || !js.includes("ctx.quadraticCurveTo(leadKneeX, leadKneeY, leadEndX, leadEndY)") || !js.includes("ctx.quadraticCurveTo(rearKneeX, rearKneeY, rearEndX, rearEndY)") || js.includes("frontToeX") || js.includes("rearToeX") || js.includes("roundRect(ctx, leadEndX")) errors.push("airborne legs should stay tucked under the coat with rounded integrated ends, grounded-scale weight, restrained contrast, and no forked toe or boot shapes");
-if (!js.includes("const ghostTimerArmed = player.ghostTimer > 0") || !js.includes("if (ghostTimerArmed) addGhost(settings.calmEffects ? 0.28 : 0.34)") || !js.includes("player.ghostTimer = settings.lowPerformance ? 0.08 : settings.calmEffects ? 0.055 : 0.04") || !js.includes("const life = settings.calmEffects ? 0.16 : 0.18") || !js.includes("const resolvedAlpha = settings.calmEffects ? Math.min(alpha, 0.3) : alpha") || js.includes("player.ghostTimer = 0.032")) errors.push("dash afterimages should avoid a duplicate start frame and honor calm/low-performance pacing while preserving a short directional read");
-if (!js.includes("if (!airborne) {") || !js.includes('ctx.fillStyle = "rgba(23,49,60,0.1)"') || js.includes("roundRect(ctx, frontFootX - 2.8") || !js.includes("const groundedLegTone = ctx.createLinearGradient") || js.includes('groundedLegTone.addColorStop(1, "#294b5d")')) errors.push("player contact shadow should disappear in air and grounded feet should share the soft mist-blue integrated leg silhouette without dark boot blocks");
+if (!playerArt.includes('const outline = "rgba(31, 66, 82, 0.58)"') || playerArt.includes('const outline = "#162233"')) errors.push("player edges should use a soft blue local edge instead of a small black sticker outline");
+if (js.includes("if (apex > 0) {") || !js.includes("if (!coach.practiceVisualsActive() || player.deadTimer > 0")) errors.push("free climbing must not show an apex line or a permanent dash-aim guide around the player");
+if (playerArt.includes("if (jump > 0) {") || playerArt.includes("cy - 28 - lift")) errors.push("jumping must read through character motion rather than a floating chevron above the head");
+if (!playerArt.includes("const riseTuck = Math.max(0, Math.min(1, -player.vy / 420))") || !playerArt.includes("const fallExtend = Math.max(0, Math.min(1, player.vy / 520))") || !playerArt.includes("const leadKneeX = 2.75 + riseTuck * 0.5 - fallExtend * 0.15") || !playerArt.includes("const rearKneeX = -2.65 - riseTuck * 0.45 + fallExtend * 0.2") || !playerArt.includes("ctx.translate(cx, y + 21)") || !playerArt.includes("ctx.globalAlpha = 0.76") || !playerArt.includes("ctx.lineWidth = 2.65") || !playerArt.includes("ctx.lineWidth = 3.05") || !playerArt.includes('leadLegTone.addColorStop(1, "#477988")') || !playerArt.includes("ctx.quadraticCurveTo(leadKneeX, leadKneeY, leadEndX, leadEndY)") || !playerArt.includes("ctx.quadraticCurveTo(rearKneeX, rearKneeY, rearEndX, rearEndY)") || playerArt.includes("frontToeX") || playerArt.includes("rearToeX") || playerArt.includes("roundRect(ctx, leadEndX")) errors.push("airborne legs should stay tucked under the coat with rounded integrated ends, grounded-scale weight, restrained contrast, and no forked toe or boot shapes");
+if (!js.includes("const ghostTimerArmed = player.ghostTimer > 0") || !js.includes("if (ghostTimerArmed) effects.addGhost(settings.calmEffects ? 0.28 : 0.34)") || !js.includes("player.ghostTimer = settings.lowPerformance ? 0.08 : settings.calmEffects ? 0.055 : 0.04") || !js.includes("const life = settings.calmEffects ? 0.16 : 0.18") || !js.includes("const resolvedAlpha = settings.calmEffects ? Math.min(alpha, 0.3) : alpha") || js.includes("player.ghostTimer = 0.032")) errors.push("dash afterimages should avoid a duplicate start frame and honor calm/low-performance pacing while preserving a short directional read");
+if (!playerArt.includes("if (!airborne) {") || !playerArt.includes('ctx.fillStyle = "rgba(23,49,60,0.1)"') || playerArt.includes("roundRect(ctx, frontFootX - 2.8") || !playerArt.includes("const groundedLegTone = ctx.createLinearGradient") || playerArt.includes('groundedLegTone.addColorStop(1, "#294b5d")')) errors.push("player contact shadow should disappear in air and grounded feet should share the soft mist-blue integrated leg silhouette without dark boot blocks");
 if (!js.includes("const ROOM_INTRO_TIME = 1.2") || !js.includes("const introAlpha = Math.min(1, t * 2.4)") || !js.includes('ctx.fillStyle = "rgba(224, 234, 225, 0.72)"') || !js.includes('ctx.fillStyle = "rgba(50, 75, 80, 0.76)"') || !js.includes('const width = introCompact ? 250 : 218') || js.includes('ctx.fillStyle = "rgba(12, 12, 13, 0.58)"')) errors.push("room entry feedback should remain a brief compact mist-light chapter card with a stable readable hold rather than a large dark or prematurely fading banner");
 if (!indexHtml.includes('id="openingGuide" hidden')
   || !browserSmoke.includes("first-time players should be able to read the guide before starting the run clock")
@@ -926,20 +924,20 @@ if (!indexHtml.includes('id="openingGuide" hidden')
   || !browserSmoke.includes("first gamepad action updates the guide")) {
   errors.push("the first-room guide must stay readable before movement and follow actual input");
 }
-if (!indexHtml.includes('id="portraitBrief"') || !indexHtml.includes('id="portraitRoomTitle"') || !indexHtml.includes('id="portraitRoomGoal"') || !js.includes("function updatePortraitBrief()") || !js.includes('hasProgress ? "上次训练" : "攀登起点"') || !js.includes("setElementText(portraitRoomTitle, started && !won && campaignRoomIntro()") || !js.includes("if (campaign && isPortraitViewport()) return;") || !js.includes(": `R${target + 1} · ${ROOM_NAMES[target]")) errors.push("portrait play should expose a context-aware start/current-room brief instead of contradictory or empty space");
+if (!indexHtml.includes('id="portraitBrief"') || !indexHtml.includes('id="portraitRoomTitle"') || !indexHtml.includes('id="portraitRoomGoal"') || !js.includes("function updatePortraitBrief()") || !js.includes('hasProgress ? "上次训练" : "攀登起点"') || !js.includes("setElementText(portraitRoomTitle, game.started && !game.won && campaignRoomIntro()") || !js.includes("if (portraitViewport.matches) return;") || !js.includes(": `R${target + 1} · ${ROOM_NAMES[target]")) errors.push("portrait play should expose a context-aware start/current-room brief instead of contradictory or empty space");
 if (indexHtml.includes('id="controlHint"')
   || css.includes(".control-hint")
   || css.includes(".game-tip.onboarding")
   || js.includes('getElementById("controlHint")')
   || js.includes("updateOnboardingCues")
-  || !js.includes('const GAME_TIP_CLASSES = ["death", "storage", "lumen"]')
+  || !js.includes('const GAME_TIP_CLASSES = ["death", "storage", "lumen", "display"]')
   || !js.includes("if (!GAME_TIP_CLASSES.includes(kind)) return;")
   || js.includes('"coach", GAME_TIP_TIME')
   || js.includes('gameTipVisible("onboarding")')) {
   errors.push("ordinary onboarding and coach tips should remain absent while warning and storage feedback stay available");
 }
 if (!css.includes('top: clamp(96px, calc(50dvh - 285px), 220px)')) errors.push("portrait brief should use the upper safe field while the chapter ridge keeps it visually coupled to the fixed-aspect playfield");
-if (!css.includes('@media (max-width: 760px) and (max-height: 520px) and (orientation: portrait)') || !css.includes('top: max(clamp(28px, calc(50dvh - 192px), 68px), calc(env(safe-area-inset-top, 0px) + 10px))')) errors.push("short portrait screens should compact and center the room brief in the upper safe field before the stage HUD rises into it");
+if (!css.includes('@media (max-width: 760px) and (max-height: 620px) and (orientation: portrait)') || !css.includes('top: max(clamp(28px, calc(50dvh - 192px), 68px), calc(env(safe-area-inset-top, 0px) + 10px))')) errors.push("short portrait screens should compact and center the room brief in the upper safe field before the stage HUD rises into it");
 if (!css.includes('@media (max-width: 760px) and (max-height: 520px) and (orientation: landscape) and (pointer: coarse)') || !css.includes('.practice-launch-dock .focus-button {\n    min-height: 44px;')) errors.push("short touch landscape should preserve 44px practice launch and reset targets without expanding the mouse layout");
 if (!css.includes('background: linear-gradient(180deg, rgba(48, 73, 87, 0.74), rgba(28, 48, 63, 0.66))') || !css.includes('background: rgba(232, 241, 235, 0.1)') || !css.includes('background: rgba(61, 82, 91, 0.52)')) errors.push("the bright stage should use one mist-blue HUD language instead of near-black telemetry and action slabs");
 if (!css.includes('background: linear-gradient(180deg, rgba(68, 89, 98, 0.58), rgba(46, 65, 76, 0.54))') || !css.includes('.stage.low-performance + .touch button')) errors.push("touch input surfaces should preserve one quiet mist-blue language across normal and low-performance modes");
@@ -951,30 +949,30 @@ if (!js.includes("function drawObstacleArchitecture(time)")
   || !js.includes("function drawDashGateFrames(time)")
   || !js.includes("function drawPhaseRails(time)")
   || !js.includes('crumbleTileSprite(variant, row[gx - 1] === "C", row[gx + 1] === "C")')
-  || !js.includes("const visualGroups = {")
-  || !js.includes("return { tiles, entities, visualGroups, lightStep, exits: roomExitLandingsData(rows), cols, worldWidth: world.width, dynamicTime: 0 };")
-  || !js.includes("drawHazardFields(time);\n    drawObstacleArchitecture(time);\n    drawTiles();")
+  || !roomRuntime.includes("const visualGroups = {")
+  || !roomRuntime.includes("return { tiles, entities, visualGroups, lightStep, exits: roomExitLandingsData(rows), cols, worldWidth: world.width, dynamicTime: 0, crumbleSlipTimer: 0 };")
+  || !js.includes("drawHazardFields(time);\n    terrainArt.drawObstacleArchitecture(time);\n    terrainArt.drawTiles();")
   || !js.includes("function drawWaypointCamp(waypoint, time, active)")) {
   errors.push("late-room mechanisms should compose repeated tiles into coherent gates, phase rails and crumble bridges, with a readable midpoint camp");
 }
 if (!css.includes("1440px") || !css.includes("--shell-gap: clamp(6px, 1.4vmin, 16px)")) errors.push("the preferred desktop presentation should retain its bounded stage and atmospheric outer page frame");
 if (!js.includes('const shell = stage.closest(".shell")') || !js.includes('const chapterTone = target < 3 ? "gate"') || !js.includes("shell.dataset.portraitChapter = chapterTone") || !css.includes('.shell[data-portrait-chapter="old-peak"]') || !css.includes('.shell[data-portrait-chapter="wind"]') || !css.includes('.shell[data-portrait-chapter="summit"]') || !css.includes("--portrait-ridge-top") || !css.includes("clip-path: polygon(") || !css.includes("top: clamp(96px, calc(50dvh - 285px), 220px)")) errors.push("portrait play should extend a chapter-aware, static low-contrast atmosphere through the brief, stage and touch zones while using the upper safe field for its room brief");
 if (!css.includes("--portrait-touch-size: clamp(44px, calc(") || !css.includes('"recall grab"') || !css.includes('"jump dash"') || !browserSmoke.includes("largeTouchUi.withinViewport") || !browserSmoke.includes("commonActionsPaired")) errors.push("large portrait touch controls should adapt to narrow phone widths, keep Jump/Dash paired and reserve one contextual Echo action without clipping");
-if (!js.includes('window.matchMedia?.("(prefers-reduced-motion: reduce)")') || !js.includes('stage?.classList.toggle("reduced-motion", prefersReducedMotion)') || !js.includes("player.deadTimer > 0 || prefersReducedMotion") || !js.includes("!settings.lowPerformance && !prefersReducedMotion") || !css.includes("@media (prefers-reduced-motion: reduce)") || !browserSmoke.includes("reducedMotionState")) errors.push("system reduced-motion preference should freeze nonessential canvas ambience and collapse UI animation without hiding gameplay feedback");
+if (!js.includes('window.matchMedia?.("(prefers-reduced-motion: reduce)")') || !js.includes('stage?.classList.toggle("reduced-motion", view.prefersReducedMotion)') || !js.includes("player.deadTimer > 0 || view.prefersReducedMotion") || !js.includes("!settings.lowPerformance && !prefersReducedMotion") || !css.includes("@media (prefers-reduced-motion: reduce)") || !browserSmoke.includes("reducedMotionState")) errors.push("system reduced-motion preference should freeze nonessential canvas ambience and collapse UI animation without hiding gameplay feedback");
 if (js.includes('burst(player.x + player.w / 2, player.y + player.h, "#e9f7ff", 5, 135)')) errors.push("ordinary jumps should not leave square debris beneath the player silhouette");
-if (!js.includes("function drawSummitGoal(goal, time)") || !js.includes("drawSummitGoal(room.entities.goal, time)") || js.includes('drawDiamond(goal.x, goal.y + Math.sin(time * 4) * 5, 19')) errors.push("the summit goal should use a unique beacon silhouette instead of another collectible diamond");
-if (!js.includes("const moonTrack = [0.76, 0.58, 0.34, 0.2]") || !js.includes("const moonHeights = [88, 78, 98, 82]") || !js.includes("const chapterRoomOffset = ((roomIndex % 3) - 1) * 14") || !js.includes("const moonX = W * moonTrack[moonChapter] + chapterRoomOffset") || js.includes("const moonX = W - 110")) errors.push("the moon should migrate by chapter so right-edge exits and the summit goal retain an uncluttered focal area");
-if (!js.includes("function isPortraitViewport()") || !js.includes("window.visualViewport?.width || window.innerWidth") || !js.includes("viewportWidth <= 760 && viewportHeight > viewportWidth") || !js.includes("const playerVisualScale = isPortraitViewport() ? 1.38 : 1.09")) errors.push("portrait play should enlarge only the foot-anchored player rendering enough to survive full-room downscaling without changing collision geometry or adding locator effects");
+if (!js.includes("function drawSummitGoal(goal, time)") || !js.includes("drawSummitGoal(game.room.entities.goal, time)") || js.includes('drawDiamond(goal.x, goal.y + Math.sin(time * 4) * 5, 19')) errors.push("the summit goal should use a unique beacon silhouette instead of another collectible diamond");
+if (!scenery.includes("const moonTrack = [0.76, 0.58, 0.34, 0.2]") || !scenery.includes("const moonHeights = [88, 78, 98, 82]") || !scenery.includes("const chapterRoomOffset = ((roomIndex % 3) - 1) * 14") || !scenery.includes("const moonX = W * moonTrack[moonChapter] + chapterRoomOffset") || scenery.includes("const moonX = W - 110")) errors.push("the moon should migrate by chapter so right-edge exits and the summit goal retain an uncluttered focal area");
+if (!js.includes("function isPortraitViewport()") || !js.includes("window.visualViewport?.width || window.innerWidth") || !js.includes("viewportWidth <= 760 && viewportHeight > viewportWidth") || !playerArt.includes("const playerVisualScale = isPortraitViewport() ? 1.38 : 1.09")) errors.push("portrait play should enlarge only the foot-anchored player rendering enough to survive full-room downscaling without changing collision geometry or adding locator effects");
 if (!js.includes("paintLumenToken(ctx, chapter, lumen.x, y, 36)") || !js.includes("paintLumenToken(pen, chapterIndexForRoom(index)") || !js.includes("drawRefill(refill)") || js.includes("function drawDiamond(")) errors.push("the climb and terrain map should share chapter collectibles, with a distinct refill silhouette");
 if (!js.includes("ctx.rotate(motion * (settings.calmEffects ? 0.32 : 0.75))") || !js.includes("prefersReducedMotion || settings.calmEffects ? 0 : Math.sin(time * 1.3)") || !js.includes("1 - relay.timer / RELAY_RESET_TIME") || !js.includes("1 - prism.timer / PRISM_RESET_TIME")) errors.push("relay and prism motion should respect accessibility settings and retain visible cooldowns");
 if (js.includes("burst(player.x + player.w / 2, player.y + player.h / 2, palette.hot, 7, 210)") || !js.includes("const restartBurstCount = settings.calmEffects ? 7 : 12") || !js.includes('burst(player.x + player.w / 2, player.y + player.h / 2, "#f8fbff", restartBurstCount, 210)')) errors.push("manual retry should not stack a death burst under the respawn burst, and calm room restarts should use the same restrained confirmation budget");
-if (!indexHtml.includes('id="deathCount" aria-label="失误次数">失 0</div>') || !js.includes('label: "零失误登顶"') || !js.includes('goal: "完整通关且失误数为 0"') || !js.includes('setElementText(deathCountText, `失 ${deathCount}`)') || !(js + trainingModule).includes('`最佳失误 ${') || !js.includes('<em>最佳失误</em>') || js.includes('deathCountText.textContent = `D ${deathCount}`') || js.includes('label: "零死亡登顶"')) errors.push("the visible counter and no-retry challenge should use the accurate mistake semantic while internal death save keys remain compatible");
-if (!js.includes('setGameStatus(`快速重开 · R${roomIndex + 1}`)') || !js.includes('setGameStatus(`房间重开 · R${roomIndex + 1}`)') || !js.includes('setGameStatus(`${deathReasonLabel(deathReason)} · R${roomIndex + 1}，自动复位`)')) errors.push("death and retry actions should replace stale panel status with quiet current feedback");
-if (!js.includes('document.querySelectorAll(".settings-group.settings-only")') || !js.includes("if (!group.open || panelMode !== \"settings\") return;") || !js.includes("other.open = false")) errors.push("quiet settings groups should behave as a single-open accordion without changing practice groups");
+if (!indexHtml.includes('id="deathCount" aria-label="失误次数">失 0</div>') || !js.includes('label: "零失误登顶"') || !js.includes('goal: "完整通关且失误数为 0"') || !js.includes('setElementText(deathCountText, `失 ${game.deathCount}`)') || !(js + trainingModule).includes('`最佳失误 ${') || !js.includes('<em>最佳失误</em>') || js.includes('deathCountText.textContent = `D ${deathCount}`') || js.includes('label: "零死亡登顶"')) errors.push("the visible counter and no-retry challenge should use the accurate mistake semantic while internal death save keys remain compatible");
+if (!js.includes('setGameStatus(`快速重开 · R${game.roomIndex + 1}`)') || !js.includes('setGameStatus(`房间重开 · R${game.roomIndex + 1}`)') || !js.includes('setGameStatus(`${deathReasonLabel(deathReason)} · R${game.roomIndex + 1}，自动复位`)')) errors.push("death and retry actions should replace stale panel status with quiet current feedback");
+if (!dialogsModule.includes('settingsPanel.querySelectorAll(".settings-group.settings-only")') || !dialogsModule.includes('mode === "settings" && groups.includes(group)') || !dialogsModule.includes("group.open = group === selected")) errors.push("quiet settings groups should behave as a single-open accordion without changing practice groups");
 if (!js.includes('drillCleanButton.textContent = "无失误 · Clean"') || !js.includes('drillPaceButton.textContent = "节奏 · Pace"') || !js.includes('drillStyleButton.textContent = "类型 · Style"') || !js.includes('drillExpertButton.textContent = "高手 · Expert"')) errors.push("Drill variants should explain their English mode names in the visible button labels");
-if (!js.includes('focusRoomButton?.addEventListener("click", () => {\n    const target = practiceTargetRoom();') || !js.includes('const label = `开始 R${target + 1} ${drillModeLabel(mode)}`')) errors.push("the room-card primary Drill action should follow the selected room instead of duplicating the global recommendation");
+if (!js.includes('focusRoomButton?.addEventListener("click", () => {\n    const target = coach.practiceTargetRoom();') || !js.includes('const label = `开始 R${target + 1} ${drillModeLabel(mode)}`')) errors.push("the room-card primary Drill action should follow the selected room instead of duplicating the global recommendation");
 const roomSelectChangeSource = js.slice(js.indexOf('roomSelect?.addEventListener("change"'), js.indexOf('focusRoomButton?.addEventListener("click"'));
-if (!roomSelectChangeSource.includes("updateRoomBrief()") || !roomSelectChangeSource.includes("updatePracticeCoach()") || roomSelectChangeSource.includes("jumpToRoom(") || roomSelectChangeSource.includes("closeSettings()") || !js.includes('if (settingsVisible && panelMode === "practice") return;')) errors.push("room selection should update the practice preview without unexpectedly closing the panel or starting gameplay");
+if (!roomSelectChangeSource.includes("updateRoomBrief()") || !roomSelectChangeSource.includes("updatePracticeCoach()") || roomSelectChangeSource.includes("jumpToRoom(") || roomSelectChangeSource.includes("closeSettings()") || !js.includes('if (dialogs.mode === "practice") return;')) errors.push("room selection should update the practice preview without unexpectedly closing the panel or starting gameplay");
 if (indexHtml.includes('id="practicePriority"') || indexHtml.includes('id="coachSummary"') || css.includes(".practice-priority") || css.includes(".coach-row") || js.includes('getElementById("practicePriority")') || js.includes('getElementById("coachSummary")') || js.includes("updatePracticePriority") || !indexHtml.includes('class="control-row practice-reset-row"')) errors.push("practice should avoid duplicate recommendation/summary surfaces while keeping reset under Advanced");
 if (!js.includes("const boostedMotion = dashPulse > 0.04") || !js.includes("if (!boostedMotion) return;")) errors.push("ordinary jumps must not inherit vertical speed wakes that read as long feet");
 if (!css.includes("boot-fallback")) errors.push("start overlay should expose a delayed boot fallback");
@@ -1010,7 +1008,8 @@ if (!js.includes('<section class="finish-sheet">')
   || !css.includes(".finish-sheet {")
   || !css.includes("grid-auto-rows: max-content")
   || !css.includes(".finish-sheet .review-card {")
-  || !css.includes(".finish-sheet > #restartButton")) {
+  || !css.includes(".finish-actions > #restartButton")
+  || !js.includes('id="finishMenu"')) {
   errors.push("finish review must keep one bounded vertical sheet with contained cards and a compact restart action");
 }
 if (!js.includes('class="finish-top"')
@@ -1024,13 +1023,14 @@ if (!js.includes('class="finish-top"')
 }
 if (!inputModule.includes("x: Number(Boolean(right)) - Number(Boolean(left))")) errors.push("opposing horizontal inputs should resolve to neutral");
 if (!inputModule.includes("y: Number(Boolean(down)) - Number(Boolean(up))")) errors.push("opposing vertical inputs should resolve to neutral");
-if (!js.includes('window.addEventListener("blur"') || !js.includes('document.addEventListener("visibilitychange"')) {
+if (!lifecycle.includes('window.addEventListener("blur"') || !lifecycle.includes('document.addEventListener("visibilitychange"')) {
   errors.push("focus loss should release held inputs and pause the simulation");
 }
-if (!js.includes("(settingsVisible || focusPaused) && started && !won")) errors.push("focus pause must share the normal pause boundary");
+if (!js.includes("(dialogs.visible || lifecycle.unavailable || lifecycle.focusPaused || saveState.replacingSave) && game.started && !game.won")) errors.push("focus pause must share the normal pause boundary");
 if (!inputModule.includes("export function shouldResumeGameplayInputData(")
-  || !js.includes('window.addEventListener("pointerdown", resumeGameplayFromInput, true)')
-  || !js.includes("if (resolved.status.activeActions.length > 0) resumeGameplayFromInput();")
+  || !controls.includes('window.addEventListener("pointerdown", resumeGameplayFromInput, true)')
+  || !js.includes("devices.pollGamepad(navigator, settings.gamepadDeadzone, blocked)")
+  || !inputModule.includes("if (blocked || waitForNeutral)")
   || !js.includes("syncSettingsVisibility();\n    resumeGameplayFromInput();")
   || !browserSmoke.includes("keyboard action should recover an unmatched visible-window focus pause after respawn")) {
   errors.push("visible keyboard, pointer and gamepad input must recover an unmatched focus pause without waking hidden or modal gameplay");
@@ -1042,7 +1042,7 @@ if (!js.includes('/\\p{L}/u.test(firstCharacter) ? firstCharacter.toUpperCase() 
 }
 if (!worldModelModule.includes("export function roomEntrySpawnData(")
   || !worldModelModule.includes("export function nearestSafePositionData(")
-  || !js.includes("const entrySpawn = roomEntrySpawn(roomIndex);")
+  || !js.includes("const entrySpawn = rooms.entry(game.roomIndex);")
   || !js.includes("player.respawnX = entrySpawn.x;")
   || !js.includes("player.respawnY = entrySpawn.y;")
   || (!js.includes("function unstuckFromSolids(maxRadius = TILE * 2)")
@@ -1052,19 +1052,19 @@ if (!worldModelModule.includes("export function roomEntrySpawnData(")
 if (!js.includes("const RESPAWN_RECOVERY_TIME = 0.34;")
   || !js.includes("const RESPAWN_SAFE_RADIUS = 96;")
   || !js.includes("unstuckFromSolids(RESPAWN_SAFE_RADIUS, { avoidHazards: true })")
-  || !js.includes("return collidesSolid(box) || (avoidHazards && touchingHazard(box));")
+  || !js.includes("return physics.collidesSolid(game.room, box) || (avoidHazards && physics.touchingHazard(game.room, chapterIndexForRoom(game.roomIndex), box));")
   || !js.includes('setGameStatus("落点已校正 · 继续前进")')) {
   errors.push("respawns must self-heal away from dynamic hazards and surface a bounded runtime overlap correction");
 }
 if (!js.includes("const PLAYER_RUNTIME_NUMBER_FIELDS = Object.freeze([")
   || !js.includes("function runtimeCriticalStateFinite()")
   || !js.includes("function recoverInvalidRuntimeState()")
-  || !js.includes("const roomEntityLists = [")
-  || !js.includes("room.entities.crumble instanceof Map")
+  || !roomRuntime.includes("const roomEntityLists = [")
+  || !roomRuntime.includes("room.entities.crumble instanceof Map")
   || !js.includes("action === \"corruptStructure\"")
-  || !js.includes("if (!(collected instanceof Set)) collected = new Set();")
+  || !js.includes("if (!(game.collected instanceof Set)) game.collected = new Set();")
   || !js.includes("if (recoverInvalidRuntimeState()) {")
-  || !js.includes('setGameStatus(`运行状态已恢复 · R${roomIndex + 1} · 可继续前进`)')
+  || !js.includes('setGameStatus(`运行状态已恢复 · R${game.roomIndex + 1} · 可继续前进`)')
   || !js.includes('action === "springApexDash"')
   || !browserSmoke.includes("non-finite runtime state self-heals")
   || !browserSmoke.includes("damaged runtime collections self-heal")
@@ -1074,7 +1074,7 @@ if (!js.includes("const PLAYER_RUNTIME_NUMBER_FIELDS = Object.freeze([")
   errors.push("critical player, room-collection, camera and clock state must recover to a playable checkpoint under real-browser regression");
 }
 if (js.includes('armRouteCue("入场", null, ROUTE_CUE_TIME)')) errors.push("free play should not auto-arm an entry route cue");
-if (!js.includes("lumenReserve: false") || !js.includes("player.dashes = Math.min(2, player.dashes + 1)")) {
+if (!roomRuntime.includes("lumenReserve: assisted") || !js.includes("player.dashes = Math.min(2, player.dashes + 1)")) {
   errors.push("lumens should create a bounded optional dash reserve");
 }
 if (!js.includes('stage.classList.toggle("lumen-reserve"')) errors.push("lumen reserve should have a quiet HUD state");
@@ -1083,23 +1083,24 @@ if (!js.includes("function restoreDashCharge()") || !js.includes("player.dashes 
 }
 if (!lumenProgressModule.includes("export function resetRoomLumenProgressData(")
   || !js.includes("function resetCurrentRoomLumenAttempt()")
-  || !js.includes("const reset = resetRoomLumenProgressData(collected, roomIndex);")
+  || !js.includes("const reset = resetRoomLumenProgressData(game.collected, game.roomIndex);")
   || !js.includes("collected = reset.collected;")
-  || !js.includes("player.lumenReserve = assistActive();")
+  || !js.includes("resetPlayerMotion(player, MAX_STAMINA, assistActive(), {")
+  || !js.includes("startRoomPlayer(player, game.roomIndex, rooms.entry(game.roomIndex), MAX_STAMINA, assistActive());")
   || (js.match(/resetCurrentRoomLumenAttempt\(\);/g) || []).length !== 2) {
   errors.push("death/retry and room restart must discard only the current room's provisional Lumen reward");
 }
 if (!js.includes("function currentRoomLumenSnapshot()")
   || !js.includes("function restoreRespawnLumenSnapshot()")
   || !js.includes("player.respawnLumens = currentRoomLumenSnapshot();")
-  || !js.includes("restoreRoomLumenCheckpointData(collected, saved, roomIndex, maps[roomIndex])")
+  || !js.includes("restoreRoomLumenCheckpointData(game.collected, saved, game.roomIndex, maps[game.roomIndex])")
   || !lumenProgressModule.includes("export function roomLumenCheckpointData(")
   || !lumenProgressModule.includes("export function restoreRoomLumenCheckpointData(")
-  || !js.includes("respawnLumens: []")) {
+  || !roomRuntime.includes("respawnLumens: []")) {
   errors.push("long-room midpoints should preserve only validated current-room Lumen ids while full room restarts clear the snapshot");
 }
-if (!js.includes("respawnRoomTime: 0")
-  || !js.includes("player.respawnRoomTime = roomTime;")
+if (!roomRuntime.includes("respawnRoomTime: 0")
+  || !js.includes("player.respawnRoomTime = game.roomTime;")
   || !js.includes("roomTime = Math.max(0, Number(player.respawnRoomTime) || 0);")) {
   errors.push("midpoint retries must resume from the captured room split instead of creating a second-screen Pace/PB shortcut");
 }
@@ -1115,7 +1116,7 @@ if (!indexHtml.includes('data-touch="recall" aria-label="先激活回声锚点" 
   || !indexHtml.includes('data-touch="grab" aria-label="抓墙">抓</button>')
   || !indexHtml.includes('data-touch="jump" aria-label="跳跃">跳</button>')
   || !indexHtml.includes('data-touch="dash" aria-label="冲刺">冲</button>')
-  || !js.includes('touchPressed.has("recall") || gamepadPressed.has("recall")')
+  || !js.includes('devices.devicePressed("recall")')
   || !js.includes("function syncTouchRecallButton()")
   || !js.includes('touchRecallButton.classList.remove("active")')
   || !js.includes("function drawEchoLessonCue(anchor, time)")

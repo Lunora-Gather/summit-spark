@@ -3,7 +3,8 @@
 
 import assert from "node:assert/strict";
 import { access } from "node:fs/promises";
-import { rockMaterials, rockRuns, spikeIntersectsBox, terrainAbutments } from "../public/modules/game/terrain-art.mjs";
+import { spikeIntersectsBox } from "../public/modules/game/player-physics.mjs";
+import { rockMaterials, rockRuns, terrainAbutments } from "../public/modules/game/terrain-art.mjs";
 import {
   CHAPTER_EXPERIENCE,
   CHAPTER_START_ROOMS,

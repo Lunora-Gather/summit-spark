@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
+const runtimeModules = require("./lib/runtime-modules.js");
 const root = path.resolve(__dirname, "..");
 const errors = [];
 const requiredTools = [
@@ -17,15 +18,21 @@ const requiredTools = [
   "tools/check-core-math.mjs",
   "tools/check-room-data.mjs",
   "tools/check-world-model.mjs",
+  "tools/check-room-runtime.mjs",
+  "tools/check-gameplay.mjs",
+  "tools/check-player-physics.mjs",
+  "tools/check-obstacles.mjs",
   "tools/check-effect-budget.mjs",
   "tools/check-landmark-progress.mjs",
   "tools/check-audio-cues.mjs",
+  "tools/check-audio-engine.mjs",
   "tools/check-lumen-progress.mjs",
   "tools/check-live-deployment.js",
   "tools/check-storage.mjs",
   "tools/check-cloud-save.mjs",
   "tools/check-cloud-save-live.mjs",
   "tools/check-input.mjs",
+  "tools/check-lifecycle.mjs",
   "tools/check-training.mjs",
   "tools/check-training-replay.mjs",
   "tools/check-ui-presentation.mjs",
@@ -41,12 +48,15 @@ const requiredTools = [
   "tools/check-training-state.js",
   "tools/export-room-data.js",
   "tools/report-room-data.js",
+  "tools/lib/ice-replay.cjs",
+  "tools/lib/runtime-modules.js",
+  "tools/lib/runtime-graph.js",
   "tools/lib/read-summit-data.js",
   "tools/lib/summit-collection-replay.cjs",
   "tools/lib/validate-room-data.js"
 ];
 
-for (const relativePath of requiredTools) {
+for (const relativePath of [...requiredTools, ...runtimeModules.map(file => "public/" + file)]) {
   const absolutePath = path.join(root, relativePath);
   if (!fs.existsSync(absolutePath)) {
     errors.push(`missing required tool: ${relativePath}`);
@@ -88,4 +98,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`Maintenance tool check passed: ${requiredTools.length} focused tools and immutable workflows verified.`);
+console.log(`Maintenance tool check passed: ${requiredTools.length} focused tools, ${runtimeModules.length} runtime modules and immutable workflows verified.`);

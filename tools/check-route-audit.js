@@ -6,7 +6,7 @@ const path = require("path");
 const { loadRoomDataSnapshot } = require("./lib/read-summit-data");
 
 const root = path.resolve(__dirname, "..");
-const js = fs.readFileSync(path.join(root, "public", "summit-spark.js"), "utf8");
+const js = require("./lib/runtime-graph.js").runtimeSource();
 const trainingModule = fs.readFileSync(path.join(root, "public", "modules", "training", "state.mjs"), "utf8");
 const snapshot = loadRoomDataSnapshot();
 const errors = [];

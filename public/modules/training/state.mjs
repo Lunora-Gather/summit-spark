@@ -63,13 +63,12 @@ export function routeStepIndexData(contract, step) {
   return Math.max(0, Math.min(contract.steps.length - 1, index));
 }
 
-export function createRouteContractStateData(contract, step, generation) {
+export function createRouteContractStateData(contract, step) {
   const stepIndex = routeStepIndexData(contract, step);
   if (!contract?.id || stepIndex < 0) return null;
   return {
     id: contract.id,
-    step: stepIndex,
-    generation
+    step: stepIndex
   };
 }
 
@@ -106,7 +105,7 @@ export function routeContractResumeStepData(lastResult, contract) {
 }
 
 export function advanceRouteContractData(active, contract, room, mode) {
-  if (!active || !contract || active.id !== contract.id) {
+  if (!active || !contract || active.id !== contract.id || active.transitionTime > 0) {
     return { matched: false, done: false, state: active || null, next: null };
   }
   const stepIndex = routeStepIndexData(contract, active.step);
@@ -119,9 +118,14 @@ export function advanceRouteContractData(active, contract, room, mode) {
   return {
     matched: true,
     done: !next,
-    state: next ? { ...active, step: nextIndex } : null,
+    state: next ? { ...active, step: nextIndex, transitionTime: 0.08 } : null,
     next
   };
+}
+
+export function matchesFeelAction(fixture, windowName, action, delay) {
+  return fixture?.window === windowName && fixture.expected.includes(action)
+    && Number.isFinite(delay) && delay >= 0 && delay <= fixture.maxDelay + 1e-9;
 }
 
 export function feelFixtureModeData(fixture) {
@@ -639,12 +643,12 @@ export function createFeelCompletionResultData(active, fixtures, {
 } = {}) {
   if (!active || active.room !== room || active.mode !== mode) return null;
   const fixture = fixtureById(fixtures, active.id);
-  if (!fixture) return null;
+  if (!fixture || !Number.isFinite(active.delay) || active.delay < 0 || active.delay > fixture.maxDelay + 1e-9) return null;
   const time = typeof formatTime === "function" ? formatTime(elapsed) : String(elapsed);
   return {
     id: fixture.id,
     done: true,
-    detail: `${fixture.note} / ${time}${clean ? " / 无失误" : ""}`
+    detail: `${fixture.note} · ${Math.round(active.delay * 1000)} 毫秒 / ${time}${clean ? " / 无失误" : ""}`
   };
 }
 

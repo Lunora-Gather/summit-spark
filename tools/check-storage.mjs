@@ -2,10 +2,14 @@
 "use strict";
 
 import assert from "node:assert/strict";
+import { createProgress } from "../public/modules/systems/progress.mjs";
+import { ROOM_BESTS_KEY, ROOM_PATHS_KEY } from "../public/modules/systems/save-schema.mjs";
 import {
   clampGamepadDeadzoneData,
   clampTouchSizeData,
   createProfileData,
+  createProgressStore,
+  mergeProfileProgress,
   createRoomFocusEntryData,
   createSaveArchiveData,
   createSaveBackupData,
@@ -445,6 +449,16 @@ assert.throws(
   () => parseSaveArchiveText("x".repeat(101), { maxChars: 100, kind: "summit-spark-save" }),
   /导入内容过大/
 );
+for (const invalid of [
+  { schemaVersion: 999, storage: { bestFlow: 20 } },
+  { schemaVersion: 1, storage: { futureProgress: 2 } },
+  { schemaVersion: 1, storage: {} },
+  { storage: { roomFocus: { rooms: "invalid" } } },
+  { storage: { settings: [], bestFlow: 1 } }
+]) {
+  const kind = "summit-spark-save";
+  assert.throws(() => parseSaveArchiveText(JSON.stringify({ kind, ...invalid }), { maxChars: 1000, kind }));
+}
 const parsed = parseSaveArchiveText(JSON.stringify({
   kind: "summit-spark-save",
   build: "x".repeat(80),
@@ -571,4 +585,79 @@ assert.equal(failingStorage.getItem("a"), "old");
 assert.equal(failingStorage.getItem("b"), null);
 assert.equal(failingStorage.getItem("c"), "keep");
 
-console.log("Storage module check passed: settings, meaningful-progress conflict protection, normalized collision-free sync comparison, causal Focus repair, archive/backup, bounds, legacy focus and exact rollback.");
+// A read-only store must not lose a single key, even when removeItem works.
+const original = { a: "first", b: "second", backup: "previous" };
+const replacement = [["backup", "next"], ["a", "changed"], ["b", "changed"]];
+for (const failAfter of [0, 1, 2, 3]) {
+  const disk = new MemoryStorage(original);
+  const set = disk.setItem.bind(disk);
+  let writes = 0;
+  disk.setItem = (key, value) => {
+    if (writes++ >= failAfter) throw new Error("read only");
+    set(key, value);
+  };
+  const store = createProgressStore(() => disk, Object.keys(original), () => {});
+  assert.throws(() => store.replace(replacement), /read only/);
+  for (const [key, value] of Object.entries(original)) assert.equal(store.getItem(key), value);
+  disk.setItem = set;
+  createProgressStore(() => disk, Object.keys(original), () => {});
+  assert.deepEqual(Object.fromEntries(disk.values), original);
+}
+const previousProfile = { ...createProfileData(3), summitClears: 3, bestDeathCount: 0, bestRelayChain: 4,
+  challengeWins: { clear: true } };
+const otherProfile = { ...createProfileData(3), summitClears: 1, bestDeathCount: 2, bestFlowPeak: 92,
+  challengeWins: { flow: true } };
+const merged = mergeProfileProgress(previousProfile, otherProfile, true);
+assert.equal(merged.summitClears, 4);
+assert.equal(merged.bestDeathCount, 0);
+assert.equal(merged.bestRelayChain, 4);
+assert.equal(merged.bestFlowPeak, 92);
+assert.deepEqual(merged.challengeWins, { clear: true, flow: true });
+assert.equal(mergeProfileProgress(merged, otherProfile, false).summitClears, 4);
+
+// Two sessions, one store. A later finish in the slower session cannot
+// overwrite either half of an existing personal best.
+{
+  const disk = new MemoryStorage();
+  const commits = [];
+  const errors = [];
+  const open = () => createProgress({
+    getStorage: () => disk, defaultSettings: () => ({}), normalizeSettings: value => value,
+    onStorageIssue: () => errors.push("storage"), onSettingsChanged: () => {},
+    onCommit: () => commits.push("commit")
+  });
+  const first = await open();
+  const second = await open();
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  first.writeRoomBest(0, 10, [{ x: 10, y: 1, t: 10 }]);
+  await flush();
+  second.refreshProgress(ROOM_BESTS_KEY);
+  assert.equal(second.records.bestRoomPaths[0][0].x, 10);
+  second.writeRoomBest(0, 12, [{ x: 12, y: 1, t: 12 }]);
+  await flush();
+  assert.equal(second.records.bestRoomTimes[0], 10);
+  assert.equal(second.records.bestRoomPaths[0][0].x, 10);
+  second.writeRoomBest(0, 9, [{ x: 9, y: 1, t: 9 }]);
+  await flush();
+  first.refreshProgress(ROOM_PATHS_KEY);
+  assert.equal(first.records.bestRoomTimes[0], 9);
+  assert.equal(first.records.bestRoomPaths[0][0].x, 9);
+  const fault = entry => ({ ...entry, faults: entry.faults + 1 });
+  first.changeRoomFocus(0, fault);
+  second.changeRoomFocus(0, fault);
+  await flush();
+  assert.equal(first.hasPendingWrites, false);
+  assert.equal(second.hasPendingWrites, false);
+  const restored = await open();
+  assert.equal(restored.records.roomFocus[0].faults, 2);
+  assert.equal(commits.length, 5);
+  assert.deepEqual(errors, []);
+  restored.saveState.replacingSave = true;
+  restored.changeRoomFocus(0, fault);
+  restored.writeRoomBest(0, 5, []);
+  await flush();
+  assert.equal(restored.records.roomFocus[0].faults, 2);
+  assert.equal(commits.length, 5);
+}
+
+console.log("Storage module check passed: migration, profile merging, archive validation, rollback and interrupted writes.");

@@ -1,21 +1,21 @@
 import {
   ROOM_CHAPTER_LABELS, ROOM_NAMES, ROOM_PURPOSES, ROOM_TARGETS, maps
-} from "../game/room-data.mjs?v=20261213-p344";
+} from "../game/room-data.mjs?v=20261213-p345";
 import {
   drillModeLabel, routeSlotShort
-} from "./presentation.mjs?v=20261213-p344";
+} from "./presentation.mjs?v=20261213-p345";
 import {
   splitGrade, formatTime, formatDelta
-} from "../core/format.mjs?v=20261213-p344";
+} from "../core/format.mjs?v=20261213-p345";
 import {
   LUMEN_NAMES, FIXED_PHYSICS_STEP
-} from "../runtime/tuning.mjs?v=20261213-p344";
+} from "../runtime/tuning.mjs?v=20261213-p345";
 import {
   chapterIndexForRoom, deathReasonLabel
-} from "../runtime/run-state.mjs?v=20261213-p344";
+} from "../runtime/run-state.mjs?v=20261213-p345";
 import {
   MAX_STAMINA
-} from "../game/player-physics.mjs?v=20261213-p344";
+} from "../game/player-physics.mjs?v=20261213-p345";
 
 // Live HUD, portrait prompts and debug telemetry.
 export function createHud({
@@ -74,7 +74,7 @@ export function createHud({
     const firstTouchClimb = game.openingGuideActive && !startContext && target === 0
       && gameplayInputSource() === "touch";
     let goal = startContext ? ROOM_PURPOSES[target] : roomActionHint();
-    if (firstTouchClimb) goal = "向右走，到第一道山隙按「跳」";
+    if (firstTouchClimb) goal = "向右走，到崖边按「跳」";
     notices.setElementText(portraitRoomGoal, `${hasProgress ? `${drillModeLabel(coach.resolveDrillMode(target))} · ` : ""}${goal}`);
   }
 

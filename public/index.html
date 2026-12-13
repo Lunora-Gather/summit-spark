@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; connect-src 'self' https://fra.cloud.appwrite.io; font-src 'self' data:; form-action 'self'; frame-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; worker-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="build-version" content="20261213-p344">
+  <meta name="build-version" content="20261213-p345">
   <title>山巅微光</title>
   <meta name="theme-color" content="#193b4a">
   <link rel="icon" type="image/svg+xml" href="assets/trail-mark.svg">
-  <link rel="stylesheet" href="summit-spark.css?v=20261213-p344">
+  <link rel="stylesheet" href="summit-spark.css?v=20261213-p345">
 </head>
 <body>
   <main class="shell" aria-label="山巅微光游戏">
@@ -304,11 +304,12 @@
                     <figcaption><span class="terrain-key"><span>● 起点</span><span class="terrain-lumen-key">微光</span><span>▲ 尖刺</span><span id="terrainCampKey" hidden>⚑ 检查点</span><span id="terrainExitKey">向右出房 →</span></span><button id="terrainZoom" type="button" aria-controls="terrainViewport" aria-pressed="false">放大地形</button><span id="terrainMechanics" hidden></span></figcaption>
                   </figure>
                 </details>
-                <div class="drill-variants" aria-label="训练变体">
-                  <button class="variant-button" id="drillCleanButton" type="button">无失误 · Clean</button>
-                  <button class="variant-button" id="drillPaceButton" type="button">节奏 · Pace</button>
-                  <button class="variant-button" id="drillStyleButton" type="button">类型 · Style</button>
-                  <button class="variant-button" id="drillExpertButton" type="button">高手 · Expert</button>
+                <div class="drill-variants" role="group" aria-labelledby="drillHeading">
+                  <strong id="drillHeading">直接开始单项练习</strong>
+                  <button class="variant-button" id="drillCleanButton" type="button">无失误 · Clean<small></small></button>
+                  <button class="variant-button" id="drillPaceButton" type="button">限时 · Pace<small></small></button>
+                  <button class="variant-button style" id="drillStyleButton" type="button">技巧 · Style<small></small></button>
+                  <button class="variant-button expert" id="drillExpertButton" type="button">高手 · Expert<small></small></button>
                 </div>
               </div>
             </details>
@@ -402,9 +403,9 @@
           </div>
         </div>
         <div class="practice-launch-dock practice-only" id="practiceLaunchDock">
-          <span id="practiceLaunchTarget">目标：无失误通过</span>
+          <span id="practiceLaunchTarget" aria-live="polite" aria-atomic="true">目标：无失误通过</span>
           <div class="coach-actions">
-            <button class="focus-button" id="focusRoomButton" type="button" aria-describedby="practiceLaunchTarget">开始 R1 Clean</button>
+            <button class="focus-button" id="focusRoomButton" type="button" aria-describedby="practiceLaunchTarget">开始 R1 无失误</button>
           </div>
         </div>
       </section>
@@ -437,9 +438,9 @@
           <div class="start-actions">
             <button class="primary" id="startButton" type="button">开始攀登</button>
             <button class="secondary-start resume-start hidden" id="resumeTrainingButton" type="button" aria-hidden="true">继续训练</button>
-            <button class="secondary-start" id="openTrainingButton" type="button">练习</button>
-            <button class="secondary-start subtle" id="startSettingsButton" type="button">设置</button>
-            <button class="account-entry" id="startAccountButton" type="button">云存档</button>
+            <button class="secondary-start" id="openTrainingButton" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4m0 1c5-5 9 4 15-1v10c-6 5-10-4-15 1M2 21h6"/></svg><span>练习</span></button>
+            <button class="secondary-start subtle" id="startSettingsButton" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></svg><span>设置</span></button>
+            <button class="account-entry" id="startAccountButton" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18H6a4.5 4.5 0 0 1-.5-9A7 7 0 0 1 19 10a4 4 0 0 1-1 8h-1M12 20v-9m-3 3 3-3 3 3"/></svg><span>云存档</span></button>
           </div>
           <div class="load-strip" aria-hidden="true"><span id="loadStatus">正在准备训练数据</span></div>
           <p class="boot-fallback" id="bootFallback">如果长时间停留在这里，请刷新页面；线上刚更新时浏览器可能还在使用旧资源。</p>
@@ -453,10 +454,10 @@
 
     <div class="touch" id="touchControls" aria-label="触控" aria-hidden="true" inert hidden>
       <div class="touch-cluster touch-directions" aria-label="移动">
-        <button type="button" data-touch="up" aria-label="上">↑</button>
-        <button type="button" data-touch="left" aria-describedby="touchAimHelp" aria-label="左">‹</button>
-        <button type="button" data-touch="down" aria-label="下">↓</button>
-        <button type="button" data-touch="right" aria-describedby="touchAimHelp" aria-label="右">›</button>
+        <button type="button" data-touch="up" aria-label="上"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="m5 15 7-7 7 7"/></svg></button>
+        <button type="button" data-touch="left" aria-describedby="touchAimHelp" aria-label="左"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button type="button" data-touch="down" aria-label="下"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="m5 9 7 7 7-7"/></svg></button>
+        <button type="button" data-touch="right" aria-describedby="touchAimHelp" aria-label="右"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
       <div class="touch-cluster touch-actions" aria-label="动作">
         <button type="button" data-touch="recall" aria-label="先激活回声锚点" hidden disabled>召</button>
@@ -476,6 +477,6 @@
     </aside>
   </main>
 
-  <script src="summit-spark.js?v=20261213-p344"></script>
+  <script src="summit-spark.js?v=20261213-p345"></script>
 </body>
 </html>

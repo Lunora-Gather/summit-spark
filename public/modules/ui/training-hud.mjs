@@ -1,20 +1,21 @@
 // Canvas presentation only. Timing and action evidence come from the simulation.
 export function drawDrillHud(ctx, layout, model) {
-  const { center, scale, portrait, visibleWidth, fitText, roundRect } = layout;
+  const { center, scale, portrait, compact, visibleWidth, fitText, roundRect } = layout;
   const { text, detail, limit, roomTime, current } = model;
-  const maxWidth = portrait ? Math.min(430, visibleWidth / scale - 12) : 430;
-  const height = portrait ? 24 : 32;
-  const y = portrait ? height / 2 + 3 : 70;
+  const maxWidth = compact ? Math.min(430, visibleWidth / scale - 12) : 430;
+  const height = compact ? 24 : 32;
+  // Portrait meters sit outside the canvas. In landscape leave the top strip for the HUD.
+  const y = height / 2 + (portrait ? 3 : 60);
   ctx.save();
   ctx.translate(center, 0);
   ctx.scale(scale, scale);
-  const labelFont = `700 ${portrait ? 12 : 11}px system-ui, sans-serif`;
-  const detailFont = `500 ${portrait ? 12 : 10}px system-ui, sans-serif`;
+  const labelFont = "700 12px system-ui, sans-serif";
+  const detailFont = "500 12px system-ui, sans-serif";
   ctx.font = labelFont;
   const label = fitText(text, Math.min(210, maxWidth - 32));
   const labelWidth = ctx.measureText(label).width;
   ctx.font = detailFont;
-  const width = Math.min(maxWidth, Math.max(portrait ? 0 : 250, labelWidth + ctx.measureText(detail).width + 40));
+  const width = Math.min(maxWidth, Math.max(compact ? 0 : 250, labelWidth + ctx.measureText(detail).width + 40));
   const x = -width / 2;
   ctx.globalAlpha = 0.92;
   ctx.fillStyle = "rgba(39,61,73,0.88)";
@@ -39,16 +40,16 @@ export function drawDrillHud(ctx, layout, model) {
   ctx.fillStyle = current ? "#f0c4b8" : "#eef6f4";
   ctx.fillText(label, x + 13, y - 1);
   ctx.font = detailFont;
-  ctx.fillStyle = portrait ? "#e0ece9" : "rgba(222,236,234,0.68)";
+  ctx.fillStyle = "#e0ece9";
   ctx.textAlign = "right";
   ctx.fillText(fitText(detail, width - labelWidth - 36), x + width - 13, y - 1);
   ctx.restore();
 }
 
 export function drawActiveChallengeHud(ctx, layout, model) {
-  const { center, portrait, fitText, roundRect } = layout;
-  const { state, color, compact, y, panel } = model;
-  if (portrait) {
+  const { fitText, roundRect } = layout;
+  const { state, color, y, panel } = model;
+  if (layout.compact) {
     drawDrillHud(ctx, layout, {
       text: `${state.label} · ${state.status}`,
       detail: state.detail,
@@ -56,9 +57,9 @@ export function drawActiveChallengeHud(ctx, layout, model) {
     });
     return;
   }
-  const width = compact ? 360 : 340;
+  const width = 340;
   const height = 52;
-  const x = compact ? center * 2 - width - 16 : 18;
+  const x = 18;
   const progress = Math.max(0, Math.min(1, state.progress / 100));
   ctx.save();
   ctx.globalAlpha = 0.8;

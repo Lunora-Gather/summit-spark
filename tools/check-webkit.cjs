@@ -135,12 +135,20 @@ async function checkMenuNavigation(browser, url) {
     assert.ok(await page.locator(prev).isDisabled());
     await tap(next);
     assert.equal(await page.locator("#roomSelect").inputValue(), "1");
-    assert.match(await page.locator("#focusRoomButton").textContent(), /^开始 R2 /);
+    assert.equal(await page.locator("#focusRoomButton").textContent(), "开始 R2 无失误");
+    const goals = page.locator(".variant-button small");
+    assert.equal(await goals.count(), 4);
+    assert.ok(await goals.evaluateAll(items => items.every(item => item.textContent &&
+      item.parentElement.title.startsWith("目标：" + item.textContent) &&
+      item.parentElement.scrollWidth <= item.parentElement.clientWidth + 1)));
+    const paceGoal = await page.locator("#drillPaceButton small").textContent();
     assert.equal(await page.locator("#roomCount").textContent(), "R1/10", "Preview must not start a room");
     await tap(".room-history > summary");
     await page.locator("#roomSelect").selectOption("8");
     await tap(next);
     assert.ok(await page.locator(next).isDisabled());
+    assert.notEqual(await page.locator("#drillPaceButton small").textContent(), paceGoal,
+      "The visible time goal must follow the room preview");
     assert.ok(await page.locator(".room-history").evaluate(node => node.open));
     assert.match(await page.locator("#roomBrief").textContent(), /R10 星顶终线/);
     await tap(prev);
@@ -151,6 +159,11 @@ async function checkMenuNavigation(browser, url) {
     await tap("#settingsButton");
     await tap("#leaveRun");
     assert.equal(await active(), "cancelLeave");
+    await page.touchscreen.tap(5, 20);
+    assert.ok(await page.locator("#leavePrompt").isHidden());
+    assert.equal(await active(), "leaveRun", "Tapping the backdrop should cancel exit and keep the climb paused");
+    assert.ok(await page.locator("#settingsPanel").isVisible());
+    await tap("#leaveRun");
     await page.keyboard.press("Escape");
     assert.equal(await active(), "leaveRun");
     assert.ok(await page.locator("#leavePrompt").isHidden());
@@ -388,7 +401,11 @@ async function checkPauseControls(browser, url) {
           stageFits: rect(".stage").width >= innerWidth * 0.9,
           buttonsFit: actions.left >= goal.getBoundingClientRect().right &&
             actions.top >= brief.top && actions.bottom <= brief.bottom && actions.bottom <= canvas.top,
-          metersFit: meters.top >= canvas.bottom && meters.bottom + 4 <= rect('[data-touch="up"]').top,
+          metersFit: meters.top >= canvas.bottom && meters.bottom + 4 <= rect('[data-touch="up"]').top &&
+            ["#lumenCount", "#roomCount", "#runTime"].every(selector => {
+              const stat = rect(selector);
+              return stat.width > 0 && stat.left >= meters.left && stat.right <= meters.right;
+            }),
           briefFits: brief.top >= 0 && goal.scrollWidth <= goal.clientWidth + 1
         };
       });
@@ -482,6 +499,37 @@ async function checkPauseControls(browser, url) {
         (item.classList.contains("counter") && item.scrollWidth > item.clientWidth + 1);
     }).map(item => item.id || item.className));
     assert.deepEqual(clippedMeters, [], "Every practice meter and counter must fit on a compact phone");
+    const bars = page.locator(".dash-meter, .stamina-meter");
+    assert.ok(await bars.evaluateAll(items => items.every(item => item.clientWidth >= 44)),
+      "The action bars must have space for the fills at 320px");
+    for (const viewport of [{ width: 480, height: 320 }, { width: 844, height: 390 }]) {
+      await page.setViewportSize(viewport);
+      const cue = await page.locator("#game").evaluate(async canvas => {
+        const context = canvas.getContext("2d");
+        const original = context.fillText;
+        let result;
+        context.fillText = function (text, x, y, ...rest) {
+          if (/^R8 · 无失误/.test(text)) {
+            const matrix = this.getTransform();
+            const box = canvas.getBoundingClientRect();
+            const scale = box.height / canvas.height;
+            const size = parseFloat(this.font.match(/([\d.]+)px/)[1]) * matrix.d * scale;
+            const top = box.top + (matrix.d * y + matrix.f) * scale - size / 2;
+            const bar = document.querySelector(".meters").getBoundingClientRect();
+            result = { size, top, bottom: bar.bottom };
+          }
+          return original.call(this, text, x, y, ...rest);
+        };
+        try {
+          for (let frame = 0; frame < 120 && !result; frame++) await new Promise(requestAnimationFrame);
+          return result;
+        } finally {
+          delete context.fillText;
+        }
+      });
+      assert.ok(cue && cue.size >= 11.9 && cue.top >= cue.bottom + 2,
+        `Practice text must clear the landscape HUD at ${viewport.width}px: ${JSON.stringify(cue)}`);
+    }
     assert.deepEqual(errors, [], "Portrait entry, rotation and practice should run without page errors");
   } finally {
     await page.close();
@@ -504,10 +552,13 @@ async function checkLandscapeGameTip(browser, url) {
       const stage = document.querySelector(".stage").getBoundingClientRect();
       return {
         touchBottom: touch.bottom,
+        leftKey: document.querySelector('[data-touch="left"]').getBoundingClientRect().left,
+        spawnRight: stage.left + stage.width * 64 / 960,
         stageBottom: stage.bottom,
         viewportBottom: innerHeight
       };
     });
+    assert.ok(touchDock.leftKey >= touchDock.spawnRight, "Keep the two starting tiles clear of the left key");
     assert.ok(touchDock.touchBottom >= touchDock.stageBottom - 8 &&
       touchDock.touchBottom <= touchDock.viewportBottom - 4,
     `Landscape touch controls should sit at the lower safe edge: ${JSON.stringify(touchDock)}`);
@@ -892,6 +943,13 @@ async function run() {
           `Short portrait summit review should keep the restart action in view: ${JSON.stringify(finish)}`);
         assert.ok(finish.bodyWidth <= finish.viewportWidth,
           `Short portrait summit review should not create horizontal overflow: ${JSON.stringify(finish)}`);
+        const review = page.locator(".review-more").first();
+        const heading = review.locator("summary");
+        await heading.click({ force: true });
+        await page.evaluate(() => window.stepGameFrame());
+        assert.ok(await review.evaluate(node => node.open && node.getBoundingClientRect().top < 32));
+        await heading.press("Escape");
+        assert.ok(await review.evaluate(node => !node.open && node.querySelector("summary") === document.activeElement));
         await page.locator("#finishMenu").click({ force: true });
         assert.equal(await page.evaluate(() => document.activeElement.id), "startButton");
         assert.ok(await page.locator("#finishTitle").count() === 0);

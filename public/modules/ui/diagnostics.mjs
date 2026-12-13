@@ -1,18 +1,18 @@
 import {
   GAME_TIP_TIME, VIEW_COLS
-} from "../runtime/tuning.mjs?v=20261213-p344";
+} from "../runtime/tuning.mjs?v=20261213-p345";
 import {
   ROUTE_CONTRACTS, maps
-} from "../game/room-data.mjs?v=20261213-p344";
+} from "../game/room-data.mjs?v=20261213-p345";
 import {
   challengeProgressSummaryData, feedbackDiagnosticsData, feedbackTemplateTextData, drillModeLabel
-} from "./presentation.mjs?v=20261213-p344";
+} from "./presentation.mjs?v=20261213-p345";
 import {
   SETTINGS_KEY, PROFILE_KEY, ROOM_FOCUS_KEY, ROOM_BESTS_KEY, ROOM_PATHS_KEY
-} from "../systems/save-schema.mjs?v=20261213-p344";
+} from "../systems/save-schema.mjs?v=20261213-p345";
 import {
   chapterIndexForRoom
-} from "../runtime/run-state.mjs?v=20261213-p344";
+} from "../runtime/run-state.mjs?v=20261213-p345";
 
 // Build opt-in local diagnostic and feedback exports.
 export function createDiagnostics({

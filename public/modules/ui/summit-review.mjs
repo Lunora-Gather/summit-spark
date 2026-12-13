@@ -1,18 +1,18 @@
 import {
-  lumenRunSummaryData, runReportTextData, chapterGrade, challengeProgressSummaryData, drillModeLabel
-} from "./presentation.mjs?v=20261213-p344";
+  lumenRunSummaryData, runReportTextData, chapterGrade, challengeProgressSummaryData
+} from "./presentation.mjs?v=20261213-p345";
 import {
   CHAPTER_EXPERIENCE, maps, ROOM_NAMES
-} from "../game/room-data.mjs?v=20261213-p344";
+} from "../game/room-data.mjs?v=20261213-p345";
 import {
   missedRoomLumensData, roomLumenCheckpointData
-} from "../game/lumen-progress.mjs?v=20261213-p344";
+} from "../game/lumen-progress.mjs?v=20261213-p345";
 import {
   escapeHtml, formatTime, formatDelta
-} from "../core/format.mjs?v=20261213-p344";
+} from "../core/format.mjs?v=20261213-p345";
 import {
   deathReasonLabel
-} from "../runtime/run-state.mjs?v=20261213-p344";
+} from "../runtime/run-state.mjs?v=20261213-p345";
 
 // Summit results, training shortcuts and shareable reports.
 export function createSummitReview({
@@ -49,6 +49,7 @@ export function createSummitReview({
     overlay.classList.add("finish-overlay");
     overlay.classList.remove("hidden");
     syncGameplayAccessibility();
+    overlay.scrollTop = 0;
     bindFinishReviewActions(firstMiss, lumenReview, availableProgress);
     document.getElementById("finishTitle")?.focus({ preventScroll: true });
   }
@@ -137,19 +138,19 @@ export function createSummitReview({
     const challengeReview = coach.activeChallengeReview();
     const runReview = summary.runChapterReview();
     const challengeReviewCard = challengeReview ? reviewCardHtml("本轮挑战", challengeReview.value, challengeReview.detail) : "";
-    const routeContractCard = reviewCardHtml("航线合同", training.routeContractSummaryText(), practice.lastRouteContractResult?.detail || "三步连练会自动推进下一 Drill。", practice.lastRouteContractResult ? "primary" : "secondary");
+    const routeContractCard = reviewCardHtml("航线合同", training.routeContractSummaryText(), practice.lastRouteContractResult?.detail || "每完成一项，就会自动进入下一项。", practice.lastRouteContractResult ? "primary" : "secondary");
     const splitValue = loss && loss.loss > 0 ? `R${loss.index + 1} ${formatDelta(loss.loss)}` : "全部达标";
     const splitDetail = loss && loss.loss > 0
       ? `${formatTime(loss.seconds)} / 目标 ${formatTime(loss.target)} · ${coach.roomRouteLine(loss.index, 1)}`
       : "本轮已达到所有已访问房间的目标时间。";
     const focusValue = focus ? `R${focus.index + 1} ${deathReasonLabel(focus.reason)} ${focus.score}` : "暂无高压点";
-    const focusDetail = focus ? coach.roomCoachHint(focus.index, focus.reason) : "死亡结构稳定后，优先追最慢 split。";
+    const focusDetail = focus ? coach.roomCoachHint(focus.index, focus.reason) : "稳定通过后，试着缩短最慢一房的用时。";
     const lossButton = loss && loss.loss > 0
-      ? `<button class="review-button" type="button" data-finish-drill="${loss.index}" data-finish-mode="pace">最慢房 Pace</button>`
+      ? `<button class="review-button" type="button" data-finish-drill="${loss.index}" data-finish-mode="pace">限时练习 R${loss.index + 1}</button>`
       : "";
-    const styleButton = `<button class="review-button" type="button" data-finish-drill="${styleIndex}" data-finish-mode="style">类型 Style</button>`;
+    const styleButton = `<button class="review-button" type="button" data-finish-drill="${styleIndex}" data-finish-mode="style">技巧练习 R${styleIndex + 1}</button>`;
     const advice = summary.postRunTrainingAdvice(runPlan);
-    const primaryCard = `<article class="review-card primary"><div><span>建议练习</span><strong>R${next + 1} ${escapeHtml(drillModeLabel(nextMode))}</strong><p class="review-advice">${escapeHtml(advice)}</p></div>`
+    const primaryCard = `<article class="review-card primary"><div><span>建议练习</span><strong>R${next + 1} ${escapeHtml(training.trainingModeName(nextMode))}</strong><p class="review-advice">${escapeHtml(advice)}</p></div>`
       + `<button class="review-button primary-review" type="button" data-finish-drill="${next}" data-finish-mode="${nextMode}">练习 R${next + 1}</button></article>`;
     const chapterDetail = `Clean ${chapter.clean}/${maps.length} · S ${chapter.pace}/${maps.length} · X ${chapter.expert}/${maps.length}`;
     const challengeDetail = nextChallenge ? `${nextChallenge.label}：${nextChallenge.detail}` : "挑战已全部完成";

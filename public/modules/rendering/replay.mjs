@@ -1,9 +1,9 @@
 import {
   CURRENT_PATH_DRAW_POINTS, palette, W, H, CANVAS_PANEL_BG, CANVAS_PANEL_INK, PATH_SAMPLE_INTERVAL
-} from "../runtime/tuning.mjs?v=20261213-p344";
+} from "../runtime/tuning.mjs?v=20261213-p345";
 import {
   replayGhostStateData, replayActionMarkersData
-} from "../training/replay.mjs?v=20261213-p344";
+} from "../training/replay.mjs?v=20261213-p345";
 
 // Route requirements, guidance and recorded path playback.
 export function createReplayArt({

@@ -1,17 +1,17 @@
 import {
   MAX_STAMINA, TILE, updraftFieldBounds
-} from "../game/player-physics.mjs?v=20261213-p345";
+} from "../game/player-physics.mjs?v=20261213-p346";
 import {
   distRectPoint, aabb
-} from "../core/math.mjs?v=20261213-p345";
+} from "../core/math.mjs?v=20261213-p346";
 import {
   LUMEN_NAMES, palette, UPDRAFT_RISE_SPEED, UPDRAFT_FORCE, REFILL_RESET_TIME, RELAY_TRIGGER_SPEED,
   RELAY_RESET_TIME, SPARK_HOP_WINDOW, PRISM_RESET_TIME, OVERDRIVE_TIME, ECHO_LESSON_TIME,
   SPRING_APEX_WINDOW, NEAR_MISS_COOLDOWN, H
-} from "../runtime/tuning.mjs?v=20261213-p345";
+} from "../runtime/tuning.mjs?v=20261213-p346";
 import {
   chapterIndexForRoom
-} from "../runtime/run-state.mjs?v=20261213-p345";
+} from "../runtime/run-state.mjs?v=20261213-p346";
 
 // Entity contacts are resolved in map order within each mechanic.
 export function createInteractions({

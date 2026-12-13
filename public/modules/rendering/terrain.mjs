@@ -1,22 +1,22 @@
 import {
   TILE, spikeVariantAt, spikeProfile
-} from "../game/player-physics.mjs?v=20261213-p345";
+} from "../game/player-physics.mjs?v=20261213-p346";
 import {
   W, palette
-} from "../runtime/tuning.mjs?v=20261213-p345";
+} from "../runtime/tuning.mjs?v=20261213-p346";
 import {
   CHAPTER_SURFACE_KINDS
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 import {
   chapterIndexForRoom
-} from "../runtime/run-state.mjs?v=20261213-p345";
+} from "../runtime/run-state.mjs?v=20261213-p346";
 import {
   rockMaterials, paintLandmarkLedge, paintLedge, applyTerrainLight, paintSpikes, iceVariants,
   paintFracturedIce, paintIceStress
-} from "../game/terrain-art.mjs?v=20261213-p345";
+} from "../game/terrain-art.mjs?v=20261213-p346";
 import {
   CRUMBLE_RIPPLE_DELAY, CRUMBLE_BREAK_TIME
-} from "../game/obstacles.mjs?v=20261213-p345";
+} from "../game/obstacles.mjs?v=20261213-p346";
 
 // Static terrain caches and dynamic obstacle layers.
 export function createTerrainArt({

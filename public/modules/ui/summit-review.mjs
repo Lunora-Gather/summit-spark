@@ -1,18 +1,18 @@
 import {
   lumenRunSummaryData, runReportTextData, chapterGrade, challengeProgressSummaryData
-} from "./presentation.mjs?v=20261213-p345";
+} from "./presentation.mjs?v=20261213-p346";
 import {
   CHAPTER_EXPERIENCE, maps, ROOM_NAMES
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 import {
   missedRoomLumensData, roomLumenCheckpointData
-} from "../game/lumen-progress.mjs?v=20261213-p345";
+} from "../game/lumen-progress.mjs?v=20261213-p346";
 import {
   escapeHtml, formatTime, formatDelta
-} from "../core/format.mjs?v=20261213-p345";
+} from "../core/format.mjs?v=20261213-p346";
 import {
   deathReasonLabel
-} from "../runtime/run-state.mjs?v=20261213-p345";
+} from "../runtime/run-state.mjs?v=20261213-p346";
 
 // Summit results, training shortcuts and shareable reports.
 export function createSummitReview({

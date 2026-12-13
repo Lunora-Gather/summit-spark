@@ -1,9 +1,9 @@
 import {
   ROOM_CHAPTER_INDEXES, CHAPTER_EXPERIENCE, maps
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 import {
   ROOM_INTRO_TIME
-} from "./tuning.mjs?v=20261213-p345";
+} from "./tuning.mjs?v=20261213-p346";
 
 export const DEATH_REASON_KEYS = ["spike", "fall", "crumble", "retry", "room"];
 export const DEATH_REASON_LABELS = {

@@ -1,21 +1,21 @@
 import {
   maps, ROOM_ATMOSPHERES, ROOM_LIGHT_STEPS, ROOM_NAMES, ROOM_GUIDES
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 import {
   chapterIndexForRoom
-} from "../runtime/run-state.mjs?v=20261213-p345";
+} from "../runtime/run-state.mjs?v=20261213-p346";
 import {
   TILE, updraftFieldBounds
-} from "../game/player-physics.mjs?v=20261213-p345";
+} from "../game/player-physics.mjs?v=20261213-p346";
 import {
   DRIFT_SHARD_AMPLITUDE, driftAxis
-} from "../game/obstacles.mjs?v=20261213-p345";
+} from "../game/obstacles.mjs?v=20261213-p346";
 import {
   paintMapMechanic, mapMechanics, paintExitSign
-} from "../game/terrain-art.mjs?v=20261213-p345";
+} from "../game/terrain-art.mjs?v=20261213-p346";
 import {
   roomExitLandingsData, roomEntrySpawnData
-} from "../game/world-model.mjs?v=20261213-p345";
+} from "../game/world-model.mjs?v=20261213-p346";
 
 // Practice map projection, zoom and navigation.
 export function createMapPreview({

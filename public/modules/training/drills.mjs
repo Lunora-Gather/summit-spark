@@ -4,19 +4,19 @@ import {
   createRouteContractStateData, advanceRouteContractData, createRouteCompletionResultData,
   feelFixtureModeData, feelFixtureMatchesDrillData, createFeelInterruptionResultData, matchesFeelAction,
   createFeelCompletionResultData
-} from "./state.mjs?v=20261213-p345";
+} from "./state.mjs?v=20261213-p346";
 import {
   ROOM_TARGETS, ROUTE_CONTRACTS, FEEL_REPLAY_FIXTURES, maps
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 import {
   routeSlotForMode, drillModeLabel
-} from "../ui/presentation.mjs?v=20261213-p345";
+} from "../ui/presentation.mjs?v=20261213-p346";
 import {
   ROUTE_CUE_TIME, FOCUS_POPUP_TIME, GAME_TIP_TIME
-} from "../runtime/tuning.mjs?v=20261213-p345";
+} from "../runtime/tuning.mjs?v=20261213-p346";
 import {
   formatDelta, formatTime
-} from "../core/format.mjs?v=20261213-p345";
+} from "../core/format.mjs?v=20261213-p346";
 
 export function createPracticeState() {
   return {

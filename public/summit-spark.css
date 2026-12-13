@@ -8533,10 +8533,13 @@ textarea,
     background: #415964;
   }
 
-  .stage.run-started #lumenCount,
-  .stage.free-play #runTime {
-    display: block;
+  /* The fallback star and loaded sprite share one centered box. Inline
+     baseline alignment would let the fallback font enlarge the HUD. */
+  .stage.run-started #lumenCount {
+    display: flex;
+    align-items: center;
   }
+  .stage.free-play #runTime { display: block; }
 
   .stage.run-started .meters .counter {
     min-width: max-content;

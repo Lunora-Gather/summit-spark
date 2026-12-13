@@ -1,18 +1,18 @@
 import {
   chapterGrade, challengeProgressSummaryData
-} from "./presentation.mjs?v=20261213-p345";
+} from "./presentation.mjs?v=20261213-p346";
 import {
   escapeHtml
-} from "../core/format.mjs?v=20261213-p345";
+} from "../core/format.mjs?v=20261213-p346";
 import {
   maps, ROOM_NAMES, ROUTE_CONTRACTS
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 import {
   feelFixturePresentationData
-} from "../training/state.mjs?v=20261213-p345";
+} from "../training/state.mjs?v=20261213-p346";
 import {
   deathReasonLabel
-} from "../runtime/run-state.mjs?v=20261213-p345";
+} from "../runtime/run-state.mjs?v=20261213-p346";
 
 // Practice panel updates and cached markup.
 export function createPracticePanel({

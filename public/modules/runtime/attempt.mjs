@@ -1,34 +1,34 @@
 import {
   chapterIndexForRoom, deathReasonLabel
-} from "./run-state.mjs?v=20261213-p345";
+} from "./run-state.mjs?v=20261213-p346";
 import {
   startRoomPlayer, resetPlayerMotion
-} from "../game/room-runtime.mjs?v=20261213-p345";
+} from "../game/room-runtime.mjs?v=20261213-p346";
 import {
   MAX_STAMINA, TILE
-} from "../game/player-physics.mjs?v=20261213-p345";
+} from "../game/player-physics.mjs?v=20261213-p346";
 import {
   nearestSafePositionData
-} from "../game/world-model.mjs?v=20261213-p345";
+} from "../game/world-model.mjs?v=20261213-p346";
 import {
   CHAPTER_TRANSITION_TIME, FIXED_PHYSICS_STEP, ROUTE_CUE_TIME, palette, RESPAWN_SAFE_RADIUS, W,
   DEATH_RETRY_TIME, DEATH_HITSTOP, JUMP_BUFFER_TIME, DASH_BUFFER_TIME, RESPAWN_RECOVERY_TIME
-} from "./tuning.mjs?v=20261213-p345";
+} from "./tuning.mjs?v=20261213-p346";
 import {
   chapterEntryCueData
-} from "../game/audio-cues.mjs?v=20261213-p345";
+} from "../game/audio-cues.mjs?v=20261213-p346";
 import {
   maps
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 import {
   chapterTransitionResultData
-} from "../ui/presentation.mjs?v=20261213-p345";
+} from "../ui/presentation.mjs?v=20261213-p346";
 import {
   hasInputBuffer
-} from "../systems/input.mjs?v=20261213-p345";
+} from "../systems/input.mjs?v=20261213-p346";
 import {
   resetRoomLumenProgressData, roomLumenCheckpointData, restoreRoomLumenCheckpointData
-} from "../game/lumen-progress.mjs?v=20261213-p345";
+} from "../game/lumen-progress.mjs?v=20261213-p346";
 
 // Room crossings, checkpoint recovery and explicit retries.
 export function createAttempts({

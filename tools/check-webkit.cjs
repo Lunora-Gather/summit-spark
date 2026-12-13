@@ -9,13 +9,17 @@ const server = require("../game-server.js");
 const { collectorRoute, installReplayClock, startCollectionReplay } = require("./lib/summit-collection-replay.cjs");
 const { replayWindGorgeIce } = require("./lib/ice-replay.cjs");
 
+// Remote runs repeatedly download a fresh copy of the whole game. Only network
+// navigation gets extra time. Interaction, geometry and local checks stay strict.
+const navigation = process.env.SUMMIT_SPARK_URL ? { timeout: 120000 } : {};
+
 async function checkInputLifecycle(browser, url) {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   try {
     await page.addInitScript(installReplayClock);
-    await page.goto(url);
+    await page.goto(url, navigation);
     await page.locator("html.app-ready").waitFor({ state: "attached" });
     await page.evaluate(() => window.stepGameFrame());
     await page.locator("#guestEntryButton").click({ force: true });
@@ -112,7 +116,7 @@ async function checkMenuNavigation(browser, url) {
       && box.left >= bounds.left && box.right <= bounds.right && box.bottom <= innerHeight;
   }, container);
   try {
-    await page.goto(url);
+    await page.goto(url, navigation);
     await tap("#accountEntryButton");
     await tap('[data-auth-mode="password"]');
     const field = page.locator("#accountPassword");
@@ -231,9 +235,9 @@ async function checkDialogsAndAudio(browser, url) {
   const group = page.locator(".settings-group-audio summary");
   const status = page.locator("#audioTestStatus");
   try {
-    await page.goto(url);
+    await page.goto(url, navigation);
     await page.locator("#guestEntryButton").click();
-    await page.reload();
+    await page.reload(navigation);
     await page.locator("#startSettingsButton").click();
     assert.equal(await active(), "settingsClose");
     await page.keyboard.press("Shift+Tab");
@@ -283,7 +287,7 @@ async function checkWindGorgeIce(browser, url) {
   const page = await browser.newPage();
   try {
     await page.addInitScript(installReplayClock);
-    await page.goto(url);
+    await page.goto(url, navigation);
     await page.locator("html.app-ready").waitFor({ state: "attached" });
     await page.evaluate(() => window.stepGameFrame());
     await page.locator("#guestEntryButton").click({ force: true });
@@ -372,7 +376,7 @@ async function checkPauseControls(browser, url) {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   try {
-    await page.goto(url);
+    await page.goto(url, navigation);
     await page.locator("#accountEntryButton").tap();
     const email = page.locator("#accountEmail");
     await email.focus();
@@ -394,6 +398,13 @@ async function checkPauseControls(browser, url) {
         const rect = selector => document.querySelector(selector).getBoundingClientRect();
         const actions = rect(".hud-actions");
         const brief = rect("#portraitBrief");
+        const root = document.documentElement;
+        const artReady = root.classList.contains("lumen-art-ready");
+        root.classList.remove("lumen-art-ready");
+        const fallbackMeters = rect(".meters");
+        root.classList.add("lumen-art-ready");
+        const spriteMeters = rect(".meters");
+        root.classList.toggle("lumen-art-ready", artReady);
         const meters = rect(".meters");
         const canvas = rect("#game");
         const goal = document.querySelector("#portraitRoomGoal");
@@ -401,7 +412,8 @@ async function checkPauseControls(browser, url) {
           stageFits: rect(".stage").width >= innerWidth * 0.9,
           buttonsFit: actions.left >= goal.getBoundingClientRect().right &&
             actions.top >= brief.top && actions.bottom <= brief.bottom && actions.bottom <= canvas.top,
-          metersFit: meters.top >= canvas.bottom && meters.bottom + 4 <= rect('[data-touch="up"]').top &&
+          metersFit: fallbackMeters.height === spriteMeters.height &&
+            meters.top >= canvas.bottom && meters.bottom + 4 <= rect('[data-touch="up"]').top &&
             ["#lumenCount", "#roomCount", "#runTime"].every(selector => {
               const stat = rect(selector);
               return stat.width > 0 && stat.left >= meters.left && stat.right <= meters.right;
@@ -542,7 +554,7 @@ async function checkLandscapeGameTip(browser, url) {
   page.on("pageerror", error => errors.push(error.message));
   try {
     await page.addInitScript(installReplayClock);
-    await page.goto(url);
+    await page.goto(url, navigation);
     await page.locator("html.app-ready").waitFor({ state: "attached" });
     await page.evaluate(() => window.stepGameFrame());
     await page.locator("#guestEntryButton").click({ force: true });
@@ -594,7 +606,7 @@ async function checkTouchSizeComfort(browser, url) {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   try {
-    await page.goto(url);
+    await page.goto(url, navigation);
     await page.locator("#guestEntryButton").tap();
     await page.locator("#settingsButton").tap();
     const controls = page.locator(".settings-group-controls");
@@ -646,7 +658,7 @@ async function checkNarrowPortraitExperience(browser, url) {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   try {
-    await page.goto(url);
+    await page.goto(url, navigation);
     await page.locator("#guestEntryButton").tap();
     const jumpHint = page.locator("#portraitRoomGoal");
     await page.locator('#game[aria-describedby="portraitRoomGoal"]').waitFor({ timeout: 5000 });
@@ -713,13 +725,13 @@ async function checkSaveReplacement(browser, url) {
   };
   const replaceAndReload = async button => {
     await Promise.all([
-      page.waitForEvent("load", { timeout: 6000 }),
+      page.waitForEvent("load", { timeout: navigation.timeout ?? 6000 }),
       page.locator(button).click()
     ]);
     await page.locator("html.app-ready").waitFor({ state: "attached" });
   };
   try {
-    await page.goto(url);
+    await page.goto(url, navigation);
     await page.locator("#guestEntryButton").click();
     await page.keyboard.press("r");
     await openSaves("#settingsButton");
@@ -762,7 +774,7 @@ async function checkStorageResilience(browser, url) {
           Storage.prototype.setItem = () => { throw new DOMException("Full", "QuotaExceededError"); };
         }
       }, mode);
-      await page.goto(url);
+      await page.goto(url, navigation);
       await page.locator("#guestEntryButton").click({ timeout: 5000 });
       await page.keyboard.press("r");
       assert.equal(await page.locator("#deathCount").textContent(), "失 1", mode + " should allow play");
@@ -776,7 +788,7 @@ async function checkStorageResilience(browser, url) {
     const first = await context.newPage();
     const second = await context.newPage();
     for (const page of [first, second]) {
-      await page.goto(url);
+      await page.goto(url, navigation);
       await page.locator("#guestEntryButton").click();
     }
     await first.keyboard.press("r");
@@ -798,7 +810,7 @@ async function checkTrainingTransitions(browser, url) {
     page.on("pageerror", error => errors.push(error.message));
     try {
       await page.addInitScript(installReplayClock);
-      await page.goto(url);
+      await page.goto(url, navigation);
       await page.locator("html.app-ready").waitFor({ state: "attached" });
       const result = await page.evaluate(test => {
         const node = selector => document.querySelector(selector);
@@ -913,7 +925,7 @@ async function run() {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.addInitScript(installReplayClock);
-    await page.goto(url);
+    await page.goto(url, navigation);
     await page.locator("html.app-ready").waitFor({ state: "attached" });
     await page.evaluate(() => window.stepGameFrame());
     // Actionability waits for animation frames, which the replay advances by hand.

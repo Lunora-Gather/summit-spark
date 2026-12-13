@@ -82,7 +82,16 @@ async function fetchFile(relativePath) {
 
 async function fetchFiles(files) {
   try {
-    return new Map(await Promise.all(files.map(async (relativePath) => [relativePath, await fetchFile(relativePath)])));
+    // Bound simultaneous CDN requests without skipping any files or hash checks.
+    const downloads = new Map();
+    const pending = files.values();
+    async function downloadNext() {
+      for (const relativePath of pending) {
+        downloads.set(relativePath, await fetchFile(relativePath));
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(6, files.length) }, downloadNext));
+    return downloads;
   } catch (error) {
     if (process.platform !== "win32") throw error;
     const script = [

@@ -1,18 +1,18 @@
 import {
-  drillModeLabel, chapterGrade, challengeProgressSummaryData
-} from "./presentation.mjs?v=20261213-p344";
+  chapterGrade, challengeProgressSummaryData
+} from "./presentation.mjs?v=20261213-p345";
 import {
   escapeHtml
-} from "../core/format.mjs?v=20261213-p344";
+} from "../core/format.mjs?v=20261213-p345";
 import {
   maps, ROOM_NAMES, ROUTE_CONTRACTS
-} from "../game/room-data.mjs?v=20261213-p344";
+} from "../game/room-data.mjs?v=20261213-p345";
 import {
   feelFixturePresentationData
-} from "../training/state.mjs?v=20261213-p344";
+} from "../training/state.mjs?v=20261213-p345";
 import {
   deathReasonLabel
-} from "../runtime/run-state.mjs?v=20261213-p344";
+} from "../runtime/run-state.mjs?v=20261213-p345";
 
 // Practice panel updates and cached markup.
 export function createPracticePanel({
@@ -30,10 +30,12 @@ export function createPracticePanel({
   const challengeBoard = document.getElementById("challengeBoard");
   const profileSummary = document.getElementById("profileSummary");
   const practiceLedger = document.getElementById("practiceLedger");
-  const drillCleanButton = document.getElementById("drillCleanButton");
-  const drillPaceButton = document.getElementById("drillPaceButton");
-  const drillStyleButton = document.getElementById("drillStyleButton");
-  const drillExpertButton = document.getElementById("drillExpertButton");
+  const variants = [
+    [document.getElementById("drillCleanButton"), "clean"],
+    [document.getElementById("drillPaceButton"), "pace"],
+    [document.getElementById("drillStyleButton"), "style"],
+    [document.getElementById("drillExpertButton"), "expert"]
+  ];
   let lastChapterOverviewHtml = "";
   let lastPracticePlanHtml = "";
   let lastRouteContractsHtml = "";
@@ -61,7 +63,7 @@ export function createPracticePanel({
     if (focusRoomButton) {
       const target = coach.practiceTargetRoom();
       const mode = coach.resolveDrillMode(target);
-      const label = `开始 R${target + 1} ${drillModeLabel(mode)}`;
+      const label = `开始 R${target + 1} ${training.trainingModeName(mode)}`;
       if (focusRoomButton.textContent !== label) focusRoomButton.textContent = label;
       const presentation = coach.drillPresentation(target, mode);
       focusRoomButton.title = presentation.brief;
@@ -104,16 +106,16 @@ export function createPracticePanel({
     if (!practicePlan || !dialogs.visible) return;
     const steps = coach.practicePlanSteps();
     const next = steps[0];
-    const nextLabel = `下一项 · R${next.index + 1} ${drillModeLabel(next.mode)}`;
+    const nextLabel = `下一项 · R${next.index + 1} ${training.trainingModeName(next.mode)}`;
     if (nextPracticeLabel && nextPracticeLabel.textContent !== nextLabel) nextPracticeLabel.textContent = nextLabel;
-    const html = `<div class="plan-head"><span>训练计划</span><em>短板 → 迁移 → 跨房</em></div>`
+    const html = `<div class="plan-head"><span>点选即开始</span><em>短板 → 迁移 → 跨房</em></div>`
       + steps.map((step, index) => {
         const stats = coach.drillContractStats(step.index, step.mode);
         const progress = coach.drillContractProgress(stats);
         const title = `R${step.index + 1} ${ROOM_NAMES[step.index] || "Summit"}`;
-        return `<button class="plan-step ${escapeHtml(step.mode)}" type="button" data-plan-room="${step.index}" data-plan-mode="${escapeHtml(step.mode)}" aria-label="${escapeHtml(step.label)} ${escapeHtml(title)} ${escapeHtml(step.objective)}" style="--plan-progress: ${progress}%">`
+        return `<button class="plan-step ${escapeHtml(step.mode)}" type="button" data-plan-room="${step.index}" data-plan-mode="${escapeHtml(step.mode)}" aria-label="开始练习 ${escapeHtml(step.label)} ${escapeHtml(title)} ${escapeHtml(step.objective)}" style="--plan-progress: ${progress}%">`
           + `<span class="plan-index">${String(index + 1).padStart(2, "0")}</span>`
-          + `<span class="plan-main"><b>${escapeHtml(step.label)} · ${escapeHtml(coach.contractPlanLabel(step.mode))} ${escapeHtml(drillModeLabel(step.mode))}</b><strong>${escapeHtml(title)}</strong><em>${escapeHtml(step.title)} · ${escapeHtml(step.reason)}</em><small>${escapeHtml(step.objective)}</small></span>`
+          + `<span class="plan-main"><b>${escapeHtml(step.label)} · ${escapeHtml(training.trainingModeName(step.mode))}</b><strong>${escapeHtml(title)}</strong><em>${escapeHtml(step.title)} · ${escapeHtml(step.reason)}</em><small>${escapeHtml(step.objective)}</small></span>`
           + `<i class="plan-meter" aria-hidden="true"></i>`
           + `</button>`;
       }).join("");
@@ -167,23 +169,10 @@ export function createPracticePanel({
 
   function updateDrillVariantButtons() {
     const target = coach.practiceTargetRoom();
-    if (drillCleanButton) {
-      drillCleanButton.textContent = "无失误 · Clean";
-      drillCleanButton.title = coach.drillPresentation(target, "clean").brief;
-    }
-    if (drillPaceButton) {
-      drillPaceButton.textContent = "节奏 · Pace";
-      drillPaceButton.title = coach.drillPresentation(target, "pace").brief;
-    }
-    if (drillStyleButton) {
-      drillStyleButton.textContent = "类型 · Style";
-      drillStyleButton.title = coach.drillPresentation(target, "style").brief;
-      drillStyleButton.classList.add("style");
-    }
-    if (drillExpertButton) {
-      drillExpertButton.textContent = "高手 · Expert";
-      drillExpertButton.title = coach.drillPresentation(target, "expert").brief;
-      drillExpertButton.classList.add("expert");
+    for (const [button, mode] of variants) {
+      const presentation = coach.drillPresentation(target, mode);
+      button.title = presentation.brief;
+      notices.setElementText(button.querySelector("small"), presentation.target.replace(/^目标：/, ""));
     }
   }
 
@@ -214,7 +203,7 @@ export function createPracticePanel({
     const html = `<div class="challenge-head"><span>长期挑战</span><em>每张卡都是入口</em></div>`
       + items.map((item) => {
         const fullRun = coach.challengeStartsRun(item);
-        const title = fullRun ? "完整路线" : `R${item.index + 1} ${drillModeLabel(item.mode)}`;
+        const title = fullRun ? "完整路线" : `R${item.index + 1} ${training.trainingModeName(item.mode)}`;
         const attrs = fullRun
           ? `data-challenge-run="${escapeHtml(item.id)}"`
           : `data-challenge-room="${item.index}" data-challenge-mode="${escapeHtml(item.mode)}"`;
@@ -309,11 +298,8 @@ export function createPracticePanel({
     training.startRoomDrill(index, mode);
   }
 
-  for (const [button, mode] of [
-    [drillCleanButton, "clean"], [drillPaceButton, "pace"],
-    [drillStyleButton, "style"], [drillExpertButton, "expert"]
-  ]) {
-    button?.addEventListener("click", () => launchDrill(coach.practiceTargetRoom(), mode));
+  for (const [button, mode] of variants) {
+    button.addEventListener("click", () => launchDrill(coach.practiceTargetRoom(), mode));
   }
 
   for (const [list, key] of [
@@ -347,5 +333,5 @@ export function createPracticePanel({
     training.startFeelFixture(button.getAttribute("data-feel-fixture") || "");
   });
 
-  return { updatePracticeCoach, clearTransientTrainingResults, updateDrillVariantButtons };
+  return { updatePracticeCoach, clearTransientTrainingResults };
 }

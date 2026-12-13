@@ -3,25 +3,25 @@ import {
   DASH_AIM_PREVIEW_MIN_ALPHA, WALL_COYOTE_TIME, W, H, CANVAS_PANEL_BG, CANVAS_PANEL_STROKE,
   CANVAS_PANEL_INK, CANVAS_PANEL_MUTED, ROUTE_CUE_TIME, MASTERY_POPUP_TIME, SUMMIT_REVEAL_TIME,
   SPLIT_POPUP_TIME, FOCUS_POPUP_TIME, DASH_TIME, ECHO_LESSON_TIME
-} from "../runtime/tuning.mjs?v=20261213-p344";
+} from "../runtime/tuning.mjs?v=20261213-p345";
 import {
-  routeSlotShort, drillModeLabel
-} from "../ui/presentation.mjs?v=20261213-p344";
+  routeSlotShort
+} from "../ui/presentation.mjs?v=20261213-p345";
 import {
   CHAPTER_EXPERIENCE, ROOM_TARGETS, CHAPTER_START_ROOMS, ROOM_CHAPTER_LABELS, ROOM_ATMOSPHERES
-} from "../game/room-data.mjs?v=20261213-p344";
+} from "../game/room-data.mjs?v=20261213-p345";
 import {
   chapterIndexForRoom
-} from "../runtime/run-state.mjs?v=20261213-p344";
+} from "../runtime/run-state.mjs?v=20261213-p345";
 import {
   formatTime, formatDelta
-} from "../core/format.mjs?v=20261213-p344";
+} from "../core/format.mjs?v=20261213-p345";
 import {
   drawDrillHud, drawActiveChallengeHud
-} from "../ui/training-hud.mjs?v=20261213-p344";
+} from "../ui/training-hud.mjs?v=20261213-p345";
 import {
   MOVE_SPEED
-} from "../game/player-physics.mjs?v=20261213-p344";
+} from "../game/player-physics.mjs?v=20261213-p345";
 
 // In-world timing, chapter, action and training overlays.
 export function createOverlayArt({
@@ -582,9 +582,13 @@ export function createOverlayArt({
   function drawTrainingOverlay() {
     if (game.won || (!practice.activeDrill && !practice.activeChallenge)) return;
     const portrait = portraitViewport.matches;
+    // A canvas unit can be less than half a CSS pixel on landscape phones.
+    const height = Math.max(1, canvas.clientHeight);
+    const compact = portrait || height < H;
+    if (compact && !portrait && notices.gameTipVisible()) return;
     const layout = {
-      center: W / 2, visibleWidth: cameraViewportWidth(), portrait,
-      scale: portrait ? H / Math.max(1, canvas.clientHeight) : 1,
+      center: W / 2, visibleWidth: cameraViewportWidth(), portrait, compact,
+      scale: compact ? H / height : 1,
       fitText, roundRect
     };
     if (practice.activeDrill) {
@@ -592,7 +596,7 @@ export function createOverlayArt({
       const current = game.roomMistakes[game.roomIndex] || 0;
       const limit = activeRoomTimeLimit(game.roomIndex);
       const mode = practice.activeDrill.mode;
-      const modeLabel = portrait ? training.trainingModeName(mode) : drillModeLabel(mode);
+      const modeLabel = training.trainingModeName(mode);
       const timeLabel = limit > 0 ? ` ${formatTime(limit)}` : "";
       const text = `${portrait ? "" : `R${game.roomIndex + 1} · `}${modeLabel}${timeLabel}${current ? ` · 失误 ${current}` : ""}`;
       let detail = mode === "clean" ? coach.routeLineCore(game.roomIndex, 0) : coach.activeStyleProgress() || practice.activeDrill.objective;
@@ -609,12 +613,10 @@ export function createOverlayArt({
     if (player.deadTimer > 0 || game.roomIntroTimer > 0.25 || notices.gameTipVisible("death")) return;
     const state = coach.activeChallengeState();
     if (!state) return;
-    const compact = isCompactCanvas();
     const color = state.failed ? palette.hot : state.done ? palette.green : state.kind === "flow" ? palette.gold : palette.cyan;
-    let y = game.timingArmed ? H - 82 : H - 132;
-    if (compact && coach.routeCueActive()) y = H - 210;
+    const y = game.timingArmed ? H - 82 : H - 132;
     drawActiveChallengeHud(ctx, layout, {
-      state, compact, color, y,
+      state, color, y,
       panel: { background: CANVAS_PANEL_BG, stroke: CANVAS_PANEL_STROKE, ink: CANVAS_PANEL_INK, muted: CANVAS_PANEL_MUTED }
     });
   }
@@ -725,7 +727,7 @@ export function createOverlayArt({
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(241,247,244,0.9)";
-    const label = active ? drillModeLabel(practice.activeDrill.mode) : "Pace";
+    const label = active ? training.trainingModeName(practice.activeDrill.mode) : "限时";
     ctx.fillText(label, x + 10, y + 8);
     ctx.textAlign = "right";
     ctx.fillStyle = color;

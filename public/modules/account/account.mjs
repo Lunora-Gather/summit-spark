@@ -1,21 +1,21 @@
 import {
   isComposingKey
-} from "../systems/controls.mjs?v=20261213-p344";
+} from "../systems/controls.mjs?v=20261213-p345";
 import {
   normalizedSaveArchiveSyncKeyData, saveArchiveSyncKeyData, hasMeaningfulSaveData, withProgressLock
-} from "../systems/storage.mjs?v=20261213-p344";
+} from "../systems/storage.mjs?v=20261213-p345";
 import {
   SAVE_ARCHIVE_KIND, SAVE_ARCHIVE_SCHEMA_VERSION, ROOM_FOCUS_SCHEMA_VERSION, SAVE_ARCHIVE_MAX_CHARS
-} from "../systems/save-schema.mjs?v=20261213-p344";
+} from "../systems/save-schema.mjs?v=20261213-p345";
 import {
   formatLocalDateTime
-} from "../core/format.mjs?v=20261213-p344";
+} from "../core/format.mjs?v=20261213-p345";
 import {
   maps
-} from "../game/room-data.mjs?v=20261213-p344";
+} from "../game/room-data.mjs?v=20261213-p345";
 import {
   commitCloudSave
-} from "../systems/cloud-save.mjs?v=20261213-p344";
+} from "../systems/cloud-save.mjs?v=20261213-p345";
 
 // Own the authentication session and cloud sync queue. No login is required to play.
 export function createAccounts({
@@ -414,7 +414,7 @@ export function createAccounts({
 
   function syncAccountUi() {
     const signedIn = Boolean(accountUser);
-    if (startAccountButton) startAccountButton.textContent = signedIn ? "云存档 · 已登录" : "登录 · 云存档";
+    if (startAccountButton) startAccountButton.querySelector("span").textContent = signedIn ? "云存档 · 已登录" : "登录 · 云存档";
     if (game.started && !dialogs.visible) {
       deferredAccountUi = true;
       return;

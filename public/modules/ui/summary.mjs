@@ -1,16 +1,16 @@
 import {
   splitGrade, formatDelta, formatTime
-} from "../core/format.mjs?v=20261213-p344";
+} from "../core/format.mjs?v=20261213-p345";
 import {
   ROOM_TARGETS, maps, ROOM_NAMES, CHAPTER_EXPERIENCE, ROOM_CHAPTER_LABELS
-} from "../game/room-data.mjs?v=20261213-p344";
+} from "../game/room-data.mjs?v=20261213-p345";
 import {
   deathReasonLabel, chapterIndexForRoom
-} from "../runtime/run-state.mjs?v=20261213-p344";
+} from "../runtime/run-state.mjs?v=20261213-p345";
 import {
   postRunReviewData, runChapterSplitsData, runChapterReviewData, practiceProgressSummaryData,
   chapterGrade
-} from "./presentation.mjs?v=20261213-p344";
+} from "./presentation.mjs?v=20261213-p345";
 
 // Read-only summaries shared by the review, practice and feedback panels.
 export function createSummary({

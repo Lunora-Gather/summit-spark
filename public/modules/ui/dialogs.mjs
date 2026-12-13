@@ -39,7 +39,7 @@ export function createDialogs({
     if (leavePrompt.hidden) return false;
     leavePrompt.hidden = true;
     body.inert = false;
-    if (restore) focus(leaveRun);
+    if (restore && focus(leaveRun)) leaveRun.scrollIntoView({ block: "nearest" });
     return true;
   }
 
@@ -47,6 +47,7 @@ export function createDialogs({
     if (mode !== "settings" || pauseRetries.hidden) return;
     leavePrompt.hidden = false;
     body.inert = true;
+    leavePrompt.scrollTop = 0;
     focus(cancelLeaveButton);
   });
   cancelLeaveButton.addEventListener("click", () => cancelLeave());
@@ -63,20 +64,35 @@ export function createDialogs({
     }
   }
 
-  // Scroll only the sheet, keeping its title and pinned action within reach.
-  body.addEventListener("click", event => {
+  // The expanded item can change rows. Keep its heading visible inside its own scroller.
+  function revealDisclosure(event) {
+    const scroller = event.currentTarget;
     const header = event.target instanceof Element ? event.target.closest("summary") : null;
     const group = header?.parentElement;
     if (!group || group.open) return;
     const expected = session;
     requestAnimationFrame(() => {
       if (!group.open || session !== expected || !canFocus(header)) return;
-      const bounds = body.getBoundingClientRect();
+      const bounds = scroller.getBoundingClientRect();
       const expanded = group.getBoundingClientRect();
       if (expanded.bottom > bounds.bottom || expanded.top < bounds.top) {
-        body.scrollTop += expanded.top - bounds.top - 6;
+        scroller.scrollTop += expanded.top - bounds.top - 6;
       }
     });
+  }
+  body.addEventListener("click", revealDisclosure);
+  overlay.addEventListener("click", revealDisclosure);
+  overlay.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || event.isComposing || mode) return;
+    const expanded = event.target.closest(".review-more[open]") || overlay.querySelector(".review-more[open]");
+    if (!expanded) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.repeat) return;
+    expanded.open = false;
+    const heading = expanded.querySelector("summary");
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "nearest" });
   });
 
   function expandOnly(selected) {

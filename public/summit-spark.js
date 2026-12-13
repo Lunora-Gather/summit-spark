@@ -56,7 +56,7 @@
       recordRoomClearData, recordDrillStartData, recordDrillClearData
     },
     {
-      drillModeLabel, chapterTransitionResultTextData: chapterTransitionResultTextModelData,
+      chapterTransitionResultTextData: chapterTransitionResultTextModelData,
       summitChapterResultTextData: summitChapterResultTextModelData, gamepadStatusTextData
     },
     { createAccounts },
@@ -93,51 +93,51 @@
     { SETTINGS_SCHEMA_VERSION },
     { createProgress }
   ] = await Promise.all([
-    import("./modules/core/format.mjs?v=20261213-p344"),
-    import("./modules/core/math.mjs?v=20261213-p344"),
-    import("./modules/game/room-data.mjs?v=20261213-p344"),
-    import("./modules/game/world-model.mjs?v=20261213-p344"),
-    import("./modules/game/player-physics.mjs?v=20261213-p344"),
-    import("./modules/game/obstacles.mjs?v=20261213-p344"),
-    import("./modules/game/scenery.mjs?v=20261213-p344"),
-    import("./modules/game/room-runtime.mjs?v=20261213-p344"),
-    import("./modules/game/player-art.mjs?v=20261213-p344"),
-    import("./modules/game/terrain-art.mjs?v=20261213-p344"),
-    import("./modules/game/landmark-progress.mjs?v=20261213-p344"),
-    import("./modules/game/audio-cues.mjs?v=20261213-p344"),
-    import("./modules/systems/controls.mjs?v=20261213-p344"),
-    import("./modules/systems/lifecycle.mjs?v=20261213-p344"),
-    import("./modules/systems/audio.mjs?v=20261213-p344"),
-    import("./modules/ui/dialogs.mjs?v=20261213-p344"),
-    import("./modules/systems/storage.mjs?v=20261213-p344"),
-    import("./modules/systems/input.mjs?v=20261213-p344"),
-    import("./modules/training/state.mjs?v=20261213-p344"),
-    import("./modules/ui/presentation.mjs?v=20261213-p344"),
-    import("./modules/account/account.mjs?v=20261213-p344"),
-    import("./modules/systems/archive.mjs?v=20261213-p344"),
-    import("./modules/ui/diagnostics.mjs?v=20261213-p344"),
-    import("./modules/ui/hud.mjs?v=20261213-p344"),
-    import("./modules/ui/summit-review.mjs?v=20261213-p344"),
-    import("./modules/ui/terrain-map.mjs?v=20261213-p344"),
-    import("./modules/rendering/effects.mjs?v=20261213-p344"),
-    import("./modules/rendering/terrain.mjs?v=20261213-p344"),
-    import("./modules/rendering/entities.mjs?v=20261213-p344"),
-    import("./modules/rendering/overlays.mjs?v=20261213-p344"),
-    import("./modules/rendering/replay.mjs?v=20261213-p344"),
-    import("./modules/gameplay/interactions.mjs?v=20261213-p344"),
-    import("./modules/gameplay/actions.mjs?v=20261213-p344"),
-    import("./modules/runtime/attempt.mjs?v=20261213-p344"),
-    import("./modules/runtime/scoring.mjs?v=20261213-p344"),
-    import("./modules/training/coaching.mjs?v=20261213-p344"),
-    import("./modules/training/drills.mjs?v=20261213-p344"),
-    import("./modules/ui/practice.mjs?v=20261213-p344"),
-    import("./modules/ui/summary.mjs?v=20261213-p344"),
-    import("./modules/runtime/paths.mjs?v=20261213-p344"),
-    import("./modules/ui/feedback.mjs?v=20261213-p344"),
-    import("./modules/runtime/run-state.mjs?v=20261213-p344"),
-    import("./modules/runtime/tuning.mjs?v=20261213-p344"),
-    import("./modules/systems/save-schema.mjs?v=20261213-p344"),
-    import("./modules/systems/progress.mjs?v=20261213-p344")
+    import("./modules/core/format.mjs?v=20261213-p345"),
+    import("./modules/core/math.mjs?v=20261213-p345"),
+    import("./modules/game/room-data.mjs?v=20261213-p345"),
+    import("./modules/game/world-model.mjs?v=20261213-p345"),
+    import("./modules/game/player-physics.mjs?v=20261213-p345"),
+    import("./modules/game/obstacles.mjs?v=20261213-p345"),
+    import("./modules/game/scenery.mjs?v=20261213-p345"),
+    import("./modules/game/room-runtime.mjs?v=20261213-p345"),
+    import("./modules/game/player-art.mjs?v=20261213-p345"),
+    import("./modules/game/terrain-art.mjs?v=20261213-p345"),
+    import("./modules/game/landmark-progress.mjs?v=20261213-p345"),
+    import("./modules/game/audio-cues.mjs?v=20261213-p345"),
+    import("./modules/systems/controls.mjs?v=20261213-p345"),
+    import("./modules/systems/lifecycle.mjs?v=20261213-p345"),
+    import("./modules/systems/audio.mjs?v=20261213-p345"),
+    import("./modules/ui/dialogs.mjs?v=20261213-p345"),
+    import("./modules/systems/storage.mjs?v=20261213-p345"),
+    import("./modules/systems/input.mjs?v=20261213-p345"),
+    import("./modules/training/state.mjs?v=20261213-p345"),
+    import("./modules/ui/presentation.mjs?v=20261213-p345"),
+    import("./modules/account/account.mjs?v=20261213-p345"),
+    import("./modules/systems/archive.mjs?v=20261213-p345"),
+    import("./modules/ui/diagnostics.mjs?v=20261213-p345"),
+    import("./modules/ui/hud.mjs?v=20261213-p345"),
+    import("./modules/ui/summit-review.mjs?v=20261213-p345"),
+    import("./modules/ui/terrain-map.mjs?v=20261213-p345"),
+    import("./modules/rendering/effects.mjs?v=20261213-p345"),
+    import("./modules/rendering/terrain.mjs?v=20261213-p345"),
+    import("./modules/rendering/entities.mjs?v=20261213-p345"),
+    import("./modules/rendering/overlays.mjs?v=20261213-p345"),
+    import("./modules/rendering/replay.mjs?v=20261213-p345"),
+    import("./modules/gameplay/interactions.mjs?v=20261213-p345"),
+    import("./modules/gameplay/actions.mjs?v=20261213-p345"),
+    import("./modules/runtime/attempt.mjs?v=20261213-p345"),
+    import("./modules/runtime/scoring.mjs?v=20261213-p345"),
+    import("./modules/training/coaching.mjs?v=20261213-p345"),
+    import("./modules/training/drills.mjs?v=20261213-p345"),
+    import("./modules/ui/practice.mjs?v=20261213-p345"),
+    import("./modules/ui/summary.mjs?v=20261213-p345"),
+    import("./modules/runtime/paths.mjs?v=20261213-p345"),
+    import("./modules/ui/feedback.mjs?v=20261213-p345"),
+    import("./modules/runtime/run-state.mjs?v=20261213-p345"),
+    import("./modules/runtime/tuning.mjs?v=20261213-p345"),
+    import("./modules/systems/save-schema.mjs?v=20261213-p345"),
+    import("./modules/systems/progress.mjs?v=20261213-p345")
   ]);
 
   const physics = createPlayerPhysics({ aabb, approach, distRectPoint });
@@ -1101,6 +1101,8 @@
     audio.unlockAudio();
     overlay.classList.add("hidden");
     dialogs.hide();
+    // Populate the first touch hint before the canvas receives focus.
+    hud.updateHud();
     syncSettingsVisibility();
     notices.setGameStatus(openingActStatus());
     focusGame();
@@ -1142,13 +1144,13 @@
     if (startReadiness) startReadiness.textContent = progress ? "已读取" : "准备";
     if (loadStatus) {
       loadStatus.textContent = progress
-        ? `建议 R${target + 1} ${drillModeLabel(mode)}`
+        ? `建议 R${target + 1} ${training.trainingModeName(mode)}`
         : "准备就绪";
     }
     if (startButton) startButton.textContent = progress ? "自由攀登" : "开始攀登";
     if (resumeTrainingButton) {
       resumeTrainingButton.classList.toggle("hidden", !canResume);
-      resumeTrainingButton.textContent = canResume ? `继续训练 · R${target + 1} ${drillModeLabel(mode)}` : "继续训练";
+      resumeTrainingButton.textContent = canResume ? `继续训练 · R${target + 1} ${training.trainingModeName(mode)}` : "继续训练";
       resumeTrainingButton.setAttribute("aria-hidden", String(!canResume));
     }
     syncGameplayAccessibility();
@@ -2074,7 +2076,6 @@
     roomBrief.innerHTML = html;
     if (history?.open) roomBrief.querySelector(".room-history").open = true;
     if (keepFocus) roomBrief.querySelector(".room-history summary").focus({ preventScroll: true });
-    practicePanel.updateDrillVariantButtons();
   }
 
   function downloadTextFile(text, filename, type = "text/plain") {
@@ -2144,13 +2145,14 @@
   }
 
   function pointHitsVisibleElement(element, x, y) {
-    if (!(element instanceof HTMLElement) || element.getClientRects().length === 0) return false;
+    if (!(element instanceof HTMLElement) || element.getClientRects().length === 0
+      || getComputedStyle(element).visibility !== "visible") return false;
     const rect = element.getBoundingClientRect();
     return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
   }
 
   function closeSettingsFromBackdrop(event) {
-    if (!dialogs.visible) return;
+    if (!dialogs.visible || dialogs.cancelLeave()) return;
     const x = Number(event.clientX);
     const y = Number(event.clientY);
     const practiceTrigger = [practiceButton, openTrainingButton]
@@ -2168,7 +2170,7 @@
 
   function closeSettingsFromOutside(event) {
     if (!dialogs.visible || !settingsPanel || settingsPanel.contains(event.target)) return;
-    if (event.target === settingsBackdrop) return;
+    if (event.target === settingsBackdrop || dialogs.cancelLeave()) return;
     if (event.target instanceof Element && event.target.closest("#settingsButton")) return;
     closeSettings({ deferFocus: true });
   }

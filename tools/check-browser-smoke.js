@@ -1243,7 +1243,7 @@ async function runDesktopSmoke(browser, baseUrl) {
   })()`) : { text: "", focused: false };
   if (finishProbe.hasTitle && (!/本轮分幕/.test(runEvidenceReview.text)
     || !/已记录 1\/10 房/.test(runEvidenceReview.text)
-    || runEvidenceReview.next !== "R10 Clean"
+    || runEvidenceReview.next !== "R10 无失误"
     || !/R10 星顶终线：本轮失误 1/.test(runEvidenceReview.advice)
     || runEvidenceReview.lossLabel !== "本轮最大损失"
     || !runEvidenceReview.compactKeepsake
@@ -3734,7 +3734,7 @@ async function runPracticeRecommendationIntegrationSmoke(browser, baseUrl) {
     if (!button || button.classList.contains("hidden")) return null;
     return { text: button.textContent.trim(), ariaHidden: button.getAttribute("aria-hidden") };
   })()`));
-  if (startRecommendation.text !== "继续训练 · R3 Style" || startRecommendation.ariaHidden !== "false") {
+  if (startRecommendation.text !== "继续训练 · R3 技巧" || startRecommendation.ariaHidden !== "false") {
     errors.push("start resume should expose the shared Focus-led R3 Style recommendation: " + JSON.stringify(startRecommendation));
   }
 
@@ -3744,7 +3744,7 @@ async function runPracticeRecommendationIntegrationSmoke(browser, baseUrl) {
     const label = document.querySelector("#nextPracticeLabel");
     return { text: label.textContent, visible: label.getBoundingClientRect().height > 0 };
   })()`);
-  if (!next.visible || next.text !== "下一项 · R3 Style") errors.push("collapsed Practice should advertise its next recommended drill");
+  if (!next.visible || next.text !== "下一项 · R3 技巧") errors.push("collapsed Practice should advertise its next recommended drill");
   await openSettingsGroup(browser, ".settings-group-plan");
   await openSettingsGroup(browser, ".settings-group-training");
   await openSettingsGroup(browser, ".practice-subgroup-advanced");
@@ -4819,7 +4819,7 @@ async function runMobileSmoke(browser, baseUrl) {
       panelFits: panel.left >= -1 && panel.right <= window.innerWidth + 1 && panel.bottom <= window.innerHeight + 1,
       cardsFit: cards.every((card) => card.scrollWidth <= card.width + 2 && card.height >= 44),
       variantsTouchSafe: variants.length === 4 && variants.every((button) => button.width >= 44 && button.height >= 44),
-      variantsExplained: variants.every((button) => /无失误|节奏|类型|高手/.test(button.text)),
+      variantsExplained: variants.every((button, i) => button.text.startsWith(["无失误 · Clean", "限时 · Pace", "技巧 · Style", "高手 · Expert"][i])),
       launchTouchSafe: launch.top >= panel.top && launch.bottom <= panel.bottom && launch.width >= 44 && launch.height >= 44,
       panelControlsTouchSafe: closeTarget.width >= 44 && closeTarget.height >= 44 && roomSelectTarget.height >= 44 && visibleSummaries.every((summary) => summary.getBoundingClientRect().height >= 44),
       roomSelectConcise: /^R1 · /.test(selectedRoomLabel) && selectedRoomLabel.length <= 24,

@@ -1,22 +1,22 @@
 import {
   fullRunRecordEligibilityData, roomSplitFeedbackData
-} from "../ui/presentation.mjs?v=20261213-p344";
+} from "../ui/presentation.mjs?v=20261213-p345";
 import {
   maps, ROOM_TARGETS
-} from "../game/room-data.mjs?v=20261213-p344";
+} from "../game/room-data.mjs?v=20261213-p345";
 import {
   PROFILE_KEY, BEST_TIME_KEY, ROOM_BESTS_KEY
-} from "../systems/save-schema.mjs?v=20261213-p344";
+} from "../systems/save-schema.mjs?v=20261213-p345";
 import {
   RELAY_CHAIN_TIME, FLOW_DECAY_TIME, FLOW_DECAY_RATE, palette, MAX_ROOM_PATH_POINTS,
   LONG_TERM_CHALLENGES
-} from "./tuning.mjs?v=20261213-p344";
+} from "./tuning.mjs?v=20261213-p345";
 import {
   normalizeDeathReason, createRoomTech
-} from "./run-state.mjs?v=20261213-p344";
+} from "./run-state.mjs?v=20261213-p345";
 import {
   reconcileChallengeWinsData
-} from "../training/state.mjs?v=20261213-p344";
+} from "../training/state.mjs?v=20261213-p345";
 
 // Room settlement, personal records, combo and run scoring.
 export function createScoring({

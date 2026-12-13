@@ -79,6 +79,10 @@ Physical hardware is required for these judgments.
 
 ## Accessibility And Readability
 
+- Preview two rooms in Practice. Check that the visible time target changes and each single-drill button starts the mode it describes.
+- In landscape, verify the direction keys leave the climber visible at the first spawn and the training cue sits below the meters. In portrait, check the dash and stamina fills with a long time and a three-digit mistake count.
+- Tap outside the exit confirmation and verify the run stays paused. At the summit, expand a review, scroll through it and press Escape to return focus to its heading.
+
 - At normal viewing distance, entry copy, collapsed group labels, account status, key labels and training details must remain crisp.
 - With a screen reader or accessibility inspector, sample the changed surface only. Names should describe the control without decorative arrows or symbols, and hidden panels should stay silent.
 - Keyboard-only Settings access must remain understandable. Browser smoke owns exact focus trapping; the human check judges whether the order makes sense.

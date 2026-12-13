@@ -1,32 +1,32 @@
 import {
   DEATH_REASON_KEYS, deathReasonLabel, normalizeDeathReason
-} from "../runtime/run-state.mjs?v=20261213-p344";
+} from "../runtime/run-state.mjs?v=20261213-p345";
 import {
   FOCUS_POPUP_TIME, palette, ROUTE_CUE_TIME, MASTERY_POPUP_TIME, LONG_TERM_CHALLENGES,
   FLOW_CHALLENGE_TARGET
-} from "../runtime/tuning.mjs?v=20261213-p344";
+} from "../runtime/tuning.mjs?v=20261213-p345";
 import {
   ROOM_SKILLS, SKILL_LABELS, ROOM_PURPOSES, ROOM_GUIDES, ROOM_STYLE_TRIALS, ROOM_TARGETS,
   ROOM_ROUTE_LINES, ROOM_TIERS, ROOM_NAMES, maps, EXPERT_REQUIREMENTS, EXPERT_REQUIREMENT_LABELS
-} from "../game/room-data.mjs?v=20261213-p344";
+} from "../game/room-data.mjs?v=20261213-p345";
 import {
   formatTime, splitGrade, formatDelta, escapeHtml
-} from "../core/format.mjs?v=20261213-p344";
+} from "../core/format.mjs?v=20261213-p345";
 import {
   routeSlotForMode, drillModeLabel, routeSlotLabel, roomProgressSummaryData,
   roomTrainingRecommendationData, drillPresentationData,
   chapterCompletionData as chapterCompletionModelData, drillModeShort, roomReviewPriorityData,
   rankPracticeLedgerRowsData
-} from "../ui/presentation.mjs?v=20261213-p344";
+} from "../ui/presentation.mjs?v=20261213-p345";
 import {
   TILE
-} from "../game/player-physics.mjs?v=20261213-p344";
+} from "../game/player-physics.mjs?v=20261213-p345";
 import {
   roomFocusScoreData, practiceRoomRecommendationsData, practicePlanTargetsData, drillContractStatsData,
   drillContractProgressData, createActiveChallengeData, activeChallengeStateData,
   activeChallengeReviewData, challengeProgressData, roomMasteryScoreData, roomMasteryLevelData,
   roomReviewModeData
-} from "./state.mjs?v=20261213-p344";
+} from "./state.mjs?v=20261213-p345";
 
 // Course objectives, mastery and recommendations based on current progress.
 export function createCoach({
@@ -527,14 +527,6 @@ export function createCoach({
     });
   }
 
-  function contractPlanLabel(mode) {
-    if (mode === "clean") return "稳";
-    if (mode === "pace") return "快";
-    if (mode === "style") return "变";
-    if (mode === "expert") return "极";
-    return "练";
-  }
-
   function practicePlanStepTitle(mode, index) {
     if (index === 0) return "修最短板";
     if (index === 1) return "换一种能力";
@@ -941,7 +933,7 @@ export function createCoach({
     expertRequirementsMet, styleAttemptRetryReason, missingStyleRequirements, routeLineCore,
     styleTrialForRoom, styleTrialTimeLimit, styleTrialLabel, styleRequirementProgress,
     styleTrialObjective, missingExpertRequirements, expertRequirementLabel, chapterCompletionData,
-    practicePlanSteps, drillContractProgress, contractPlanLabel, practiceQueueItems, challengeBoardItems,
+    practicePlanSteps, drillContractProgress, practiceQueueItems, challengeBoardItems,
     challengeStartsRun, contractWinCount, practiceLedgerRows, roomPracticeReason, routePracticeLine,
     roomProgressSummary, roomFocusScore, masteryContractPillsHtml, roomSelectFocusLabel,
     roomFocusDetails, roomPurposeLabel, styleTrialText, roomSkillLabel, activeChallengeState,

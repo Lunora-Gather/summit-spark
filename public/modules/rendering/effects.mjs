@@ -1,15 +1,15 @@
 import {
   palette, W, H
-} from "../runtime/tuning.mjs?v=20261213-p344";
+} from "../runtime/tuning.mjs?v=20261213-p345";
 import {
   effectQueueLimit, enforceEffectQueueBudget
-} from "../game/effect-budget.mjs?v=20261213-p344";
+} from "../game/effect-budget.mjs?v=20261213-p345";
 import {
   chapterIndexForRoom
-} from "../runtime/run-state.mjs?v=20261213-p344";
+} from "../runtime/run-state.mjs?v=20261213-p345";
 import {
   CHAPTER_SURFACE_FEEDBACK
-} from "../game/room-data.mjs?v=20261213-p344";
+} from "../game/room-data.mjs?v=20261213-p345";
 
 // Transient queues are owned by one game instance. Rendering never advances their clocks.
 export function createEffects({

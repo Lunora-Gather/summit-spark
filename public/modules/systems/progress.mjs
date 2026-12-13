@@ -2,15 +2,15 @@ import {
   withProgressLock, createProgressStore, finiteNonNegativeNumber, readStoredJson as readStoredJsonData,
   normalizeProfileData, mergeProfileProgress, normalizeRoomBestsData, normalizeRoomPathsData,
   createRoomFocusEntryData, normalizeRoomFocusData
-} from "./storage.mjs?v=20261213-p345";
+} from "./storage.mjs?v=20261213-p346";
 import {
   SETTINGS_KEY, PROFILE_KEY, ROOM_BESTS_KEY, ROOM_PATHS_KEY, ROOM_FOCUS_KEY, BEST_TIME_KEY,
   BEST_FLOW_KEY, SAVE_BACKUP_KEY, PROFILE_SCHEMA_VERSION, ROOM_FOCUS_SCHEMA_VERSION
-} from "./save-schema.mjs?v=20261213-p345";
-import { DEATH_REASON_KEYS, DEATH_REASON_LABELS } from "../runtime/run-state.mjs?v=20261213-p345";
-import { LONG_TERM_CHALLENGES, MAX_ROOM_PATH_POINTS, H } from "../runtime/tuning.mjs?v=20261213-p345";
-import { TILE } from "../game/player-physics.mjs?v=20261213-p345";
-import { maps } from "../game/room-data.mjs?v=20261213-p345";
+} from "./save-schema.mjs?v=20261213-p346";
+import { DEATH_REASON_KEYS, DEATH_REASON_LABELS } from "../runtime/run-state.mjs?v=20261213-p346";
+import { LONG_TERM_CHALLENGES, MAX_ROOM_PATH_POINTS, H } from "../runtime/tuning.mjs?v=20261213-p346";
+import { TILE } from "../game/player-physics.mjs?v=20261213-p346";
+import { maps } from "../game/room-data.mjs?v=20261213-p346";
 
 // Publish edits to the UI immediately. Notify cloud sync after each local commit.
 export async function createProgress({

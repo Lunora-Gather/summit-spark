@@ -1,21 +1,21 @@
 import {
   ROOM_CHAPTER_LABELS, ROOM_NAMES, ROOM_PURPOSES, ROOM_TARGETS, maps
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 import {
   drillModeLabel, routeSlotShort
-} from "./presentation.mjs?v=20261213-p345";
+} from "./presentation.mjs?v=20261213-p346";
 import {
   splitGrade, formatTime, formatDelta
-} from "../core/format.mjs?v=20261213-p345";
+} from "../core/format.mjs?v=20261213-p346";
 import {
   LUMEN_NAMES, FIXED_PHYSICS_STEP
-} from "../runtime/tuning.mjs?v=20261213-p345";
+} from "../runtime/tuning.mjs?v=20261213-p346";
 import {
   chapterIndexForRoom, deathReasonLabel
-} from "../runtime/run-state.mjs?v=20261213-p345";
+} from "../runtime/run-state.mjs?v=20261213-p346";
 import {
   MAX_STAMINA
-} from "../game/player-physics.mjs?v=20261213-p345";
+} from "../game/player-physics.mjs?v=20261213-p346";
 
 // Live HUD, portrait prompts and debug telemetry.
 export function createHud({

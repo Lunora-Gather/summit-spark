@@ -3,25 +3,25 @@ import {
   DASH_AIM_PREVIEW_MIN_ALPHA, WALL_COYOTE_TIME, W, H, CANVAS_PANEL_BG, CANVAS_PANEL_STROKE,
   CANVAS_PANEL_INK, CANVAS_PANEL_MUTED, ROUTE_CUE_TIME, MASTERY_POPUP_TIME, SUMMIT_REVEAL_TIME,
   SPLIT_POPUP_TIME, FOCUS_POPUP_TIME, DASH_TIME, ECHO_LESSON_TIME
-} from "../runtime/tuning.mjs?v=20261213-p345";
+} from "../runtime/tuning.mjs?v=20261213-p346";
 import {
   routeSlotShort
-} from "../ui/presentation.mjs?v=20261213-p345";
+} from "../ui/presentation.mjs?v=20261213-p346";
 import {
   CHAPTER_EXPERIENCE, ROOM_TARGETS, CHAPTER_START_ROOMS, ROOM_CHAPTER_LABELS, ROOM_ATMOSPHERES
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 import {
   chapterIndexForRoom
-} from "../runtime/run-state.mjs?v=20261213-p345";
+} from "../runtime/run-state.mjs?v=20261213-p346";
 import {
   formatTime, formatDelta
-} from "../core/format.mjs?v=20261213-p345";
+} from "../core/format.mjs?v=20261213-p346";
 import {
   drawDrillHud, drawActiveChallengeHud
-} from "../ui/training-hud.mjs?v=20261213-p345";
+} from "../ui/training-hud.mjs?v=20261213-p346";
 import {
   MOVE_SPEED
-} from "../game/player-physics.mjs?v=20261213-p345";
+} from "../game/player-physics.mjs?v=20261213-p346";
 
 // In-world timing, chapter, action and training overlays.
 export function createOverlayArt({

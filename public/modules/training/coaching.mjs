@@ -1,32 +1,32 @@
 import {
   DEATH_REASON_KEYS, deathReasonLabel, normalizeDeathReason
-} from "../runtime/run-state.mjs?v=20261213-p345";
+} from "../runtime/run-state.mjs?v=20261213-p346";
 import {
   FOCUS_POPUP_TIME, palette, ROUTE_CUE_TIME, MASTERY_POPUP_TIME, LONG_TERM_CHALLENGES,
   FLOW_CHALLENGE_TARGET
-} from "../runtime/tuning.mjs?v=20261213-p345";
+} from "../runtime/tuning.mjs?v=20261213-p346";
 import {
   ROOM_SKILLS, SKILL_LABELS, ROOM_PURPOSES, ROOM_GUIDES, ROOM_STYLE_TRIALS, ROOM_TARGETS,
   ROOM_ROUTE_LINES, ROOM_TIERS, ROOM_NAMES, maps, EXPERT_REQUIREMENTS, EXPERT_REQUIREMENT_LABELS
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 import {
   formatTime, splitGrade, formatDelta, escapeHtml
-} from "../core/format.mjs?v=20261213-p345";
+} from "../core/format.mjs?v=20261213-p346";
 import {
   routeSlotForMode, drillModeLabel, routeSlotLabel, roomProgressSummaryData,
   roomTrainingRecommendationData, drillPresentationData,
   chapterCompletionData as chapterCompletionModelData, drillModeShort, roomReviewPriorityData,
   rankPracticeLedgerRowsData
-} from "../ui/presentation.mjs?v=20261213-p345";
+} from "../ui/presentation.mjs?v=20261213-p346";
 import {
   TILE
-} from "../game/player-physics.mjs?v=20261213-p345";
+} from "../game/player-physics.mjs?v=20261213-p346";
 import {
   roomFocusScoreData, practiceRoomRecommendationsData, practicePlanTargetsData, drillContractStatsData,
   drillContractProgressData, createActiveChallengeData, activeChallengeStateData,
   activeChallengeReviewData, challengeProgressData, roomMasteryScoreData, roomMasteryLevelData,
   roomReviewModeData
-} from "./state.mjs?v=20261213-p345";
+} from "./state.mjs?v=20261213-p346";
 
 // Course objectives, mastery and recommendations based on current progress.
 export function createCoach({

@@ -1,12 +1,12 @@
 import {
   GAME_TIP_TIME, GAME_TIP_CLASSES, SPLIT_POPUP_TIME, palette, FEEL_CUE_TIME
-} from "../runtime/tuning.mjs?v=20261213-p345";
+} from "../runtime/tuning.mjs?v=20261213-p346";
 import {
   splitGrade, formatDelta, formatTime
-} from "../core/format.mjs?v=20261213-p345";
+} from "../core/format.mjs?v=20261213-p346";
 import {
   ROOM_TARGETS, mechanicFirstTouchCueData
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 
 // Status messages, transient cues and accessible HUD writes.
 export function createNotices({

@@ -1,21 +1,21 @@
 import {
   H, palette, W, RELAY_CHAIN_TIME, REFILL_RESET_TIME, RELAY_RESET_TIME, PRISM_RESET_TIME
-} from "../runtime/tuning.mjs?v=20261213-p345";
+} from "../runtime/tuning.mjs?v=20261213-p346";
 import {
   TILE, updraftFieldBounds
-} from "../game/player-physics.mjs?v=20261213-p345";
+} from "../game/player-physics.mjs?v=20261213-p346";
 import {
   paintPhaseSpan, paintDriftShard, paintExitSign
-} from "../game/terrain-art.mjs?v=20261213-p345";
+} from "../game/terrain-art.mjs?v=20261213-p346";
 import {
   DRIFT_SHARD_AMPLITUDE
-} from "../game/obstacles.mjs?v=20261213-p345";
+} from "../game/obstacles.mjs?v=20261213-p346";
 import {
   chapterIndexForRoom
-} from "../runtime/run-state.mjs?v=20261213-p345";
+} from "../runtime/run-state.mjs?v=20261213-p346";
 import {
   aabb
-} from "../core/math.mjs?v=20261213-p345";
+} from "../core/math.mjs?v=20261213-p346";
 
 // Entity painting and collectible sprites. Animation time comes from the display frame.
 export function createEntityArt({

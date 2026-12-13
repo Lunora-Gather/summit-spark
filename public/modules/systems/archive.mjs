@@ -1,21 +1,21 @@
 import {
   GAME_TIP_TIME
-} from "../runtime/tuning.mjs?v=20261213-p345";
+} from "../runtime/tuning.mjs?v=20261213-p346";
 import {
   createSaveArchiveData, parseSaveBackupValue, parseSaveArchiveText, finiteNonNegativeNumber,
   withProgressLock, createSaveBackupData
-} from "./storage.mjs?v=20261213-p345";
+} from "./storage.mjs?v=20261213-p346";
 import {
   SAVE_ARCHIVE_KIND, SAVE_ARCHIVE_SCHEMA_VERSION, ROOM_FOCUS_SCHEMA_VERSION, SAVE_BACKUP_KEY,
   SAVE_ARCHIVE_MAX_CHARS, SETTINGS_KEY, PROFILE_KEY, ROOM_BESTS_KEY, ROOM_PATHS_KEY, ROOM_FOCUS_KEY,
   BEST_TIME_KEY, BEST_FLOW_KEY
-} from "./save-schema.mjs?v=20261213-p345";
+} from "./save-schema.mjs?v=20261213-p346";
 import {
   saveBackupSummaryData, saveArchiveSummaryData
-} from "../ui/presentation.mjs?v=20261213-p345";
+} from "../ui/presentation.mjs?v=20261213-p346";
 import {
   maps
-} from "../game/room-data.mjs?v=20261213-p345";
+} from "../game/room-data.mjs?v=20261213-p346";
 
 // Validate imports and preserve a backup before replacing local progress.
 export function createSaveArchive({

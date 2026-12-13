@@ -1,6 +1,6 @@
 import {
   PATH_SAMPLE_INTERVAL, RECENT_PATH_SECONDS, MAX_ROOM_PATH_POINTS
-} from "./tuning.mjs?v=20261213-p345";
+} from "./tuning.mjs?v=20261213-p346";
 
 // Path sampling and checkpoint replay history.
 export function createPathRecorder({

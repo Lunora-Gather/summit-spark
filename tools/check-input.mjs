@@ -9,8 +9,7 @@ import {
   clearInputBuffers,
   consumeInputBuffer,
   hasInputBuffer,
-  inputHeldAny,
-  inputPressedAny,
+  createInputDevices,
   isStartCodeData,
   keyCodeLabelData,
   newlyPressedActions,
@@ -117,11 +116,11 @@ const keyboardHeld = new Set();
 const keyboardPressed = new Set();
 assert.equal(pressInput(keyboardHeld, keyboardPressed, "Space"), true);
 assert.equal(pressInput(keyboardHeld, keyboardPressed, "Space"), false, "key repeat must not create another edge");
-assert.equal(inputHeldAny(keyboardHeld, ["KeyX", "Space"]), true);
-assert.equal(inputPressedAny(keyboardPressed, ["Space"]), true);
+assert.equal(keyboardHeld.has("Space"), true);
+assert.equal(keyboardPressed.has("Space"), true);
 clearInputEdges(keyboardPressed);
-assert.equal(inputPressedAny(keyboardPressed, ["Space"]), false);
-assert.equal(inputHeldAny(keyboardHeld, ["Space"]), true, "frame edge clearing must preserve held state");
+assert.equal(keyboardPressed.has("Space"), false);
+assert.equal(keyboardHeld.has("Space"), true, "frame edge clearing must preserve held state");
 assert.equal(releaseInput(keyboardHeld, "Space"), true);
 assert.equal(releaseInput(keyboardHeld, "Space"), false);
 assert.equal(pressInput(keyboardHeld, keyboardPressed, "Space"), true, "release must allow a fresh edge");
@@ -277,5 +276,36 @@ assert.equal(shouldBlockKeyData("KeyV", {
 assert.equal(isStartCodeData("Enter", {}), true);
 assert.equal(isStartCodeData("Space", { jump: "Space" }), true);
 assert.equal(isStartCodeData("KeyQ", { recall: "KeyQ" }), false);
+
+const devices = createInputDevices(() => ({ left: "KeyA", jump: "Space" }));
+devices.keyDown("Space");
+devices.setTouch("jump", true);
+devices.keyUp("Space");
+assert.equal(devices.held("jump"), true, "jump remains held until the last input releases");
+devices.clearEdges();
+assert.equal(devices.justPressed("jump"), false);
+devices.keyDown("KeyA");
+devices.setTouch("right", true);
+devices.setAim("right", -1);
+assert.deepEqual(devices.movement(false), { x: 0, y: -1, grab: false });
+devices.release();
+assert.deepEqual(devices.movement(false), { x: 0, y: 0, grab: false });
+assert.equal(devices.held("jump"), false);
+
+const controller = pad({ axes: [1, 0], buttons: { 8: { pressed: true } } });
+const poll = () => devices.pollGamepad({ getGamepads: () => [controller] }, 0.2, false);
+assert.deepEqual(poll().actions, ["retry"]);
+devices.release();
+assert.deepEqual(poll().actions, [], "opening a panel does not re-arm a held retry");
+devices.release({ suspend: true });
+assert.equal(poll(), null);
+assert.equal(devices.held("right"), false);
+controller.axes[0] = 0;
+controller.buttons[8].pressed = false;
+poll();
+controller.buttons[8].pressed = true;
+assert.deepEqual(poll().actions, ["retry"]);
+assert.equal(devices.pollGamepad({ getGamepads() { throw new Error("unavailable"); } }, 0.2, false), null);
+assert.deepEqual(poll().actions, [], "interrupted polling must not re-arm held buttons");
 
 console.log("Input module check passed: state edges/releases, action buffers, gamepad thresholds, drift, movement, presets and rebinding.");

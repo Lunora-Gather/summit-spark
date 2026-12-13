@@ -7,6 +7,7 @@ const http = require("http");
 const net = require("net");
 const path = require("path");
 
+const runtimeModules = require("./lib/runtime-modules.js");
 const root = path.resolve(__dirname, "..");
 const errors = [];
 
@@ -97,62 +98,6 @@ async function verifyServerBoundary(baseUrl) {
   if (headResponse.status !== 200 || headResponse.body !== "") {
     errors.push("server HEAD must return the public asset without a response body");
   }
-  const moduleResponse = await request(baseUrl + "/modules/core/format.mjs", { method: "HEAD" });
-  if (moduleResponse.status !== 200 || moduleResponse.body !== "" || !/text\/javascript/.test(moduleResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the core format module as JavaScript without a response body");
-  }
-  const mathModuleResponse = await request(baseUrl + "/modules/core/math.mjs", { method: "HEAD" });
-  if (mathModuleResponse.status !== 200 || mathModuleResponse.body !== "" || !/text\/javascript/.test(mathModuleResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the core math module as JavaScript without a response body");
-  }
-  const roomDataResponse = await request(baseUrl + "/modules/game/room-data.mjs", { method: "HEAD" });
-  if (roomDataResponse.status !== 200 || roomDataResponse.body !== "" || !/text\/javascript/.test(roomDataResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the room data module as JavaScript without a response body");
-  }
-  const worldModelResponse = await request(baseUrl + "/modules/game/world-model.mjs", { method: "HEAD" });
-  if (worldModelResponse.status !== 200 || worldModelResponse.body !== "" || !/text\/javascript/.test(worldModelResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the world model module as JavaScript without a response body");
-  }
-  const effectBudgetResponse = await request(baseUrl + "/modules/game/effect-budget.mjs", { method: "HEAD" });
-  if (effectBudgetResponse.status !== 200 || effectBudgetResponse.body !== "" || !/text\/javascript/.test(effectBudgetResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the effect budget module as JavaScript without a response body");
-  }
-  const landmarkProgressResponse = await request(baseUrl + "/modules/game/landmark-progress.mjs", { method: "HEAD" });
-  if (landmarkProgressResponse.status !== 200 || landmarkProgressResponse.body !== "" || !/text\/javascript/.test(landmarkProgressResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the landmark progress module as JavaScript without a response body");
-  }
-  const audioCuesResponse = await request(baseUrl + "/modules/game/audio-cues.mjs", { method: "HEAD" });
-  if (audioCuesResponse.status !== 200 || audioCuesResponse.body !== "" || !/text\/javascript/.test(audioCuesResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the audio cues module as JavaScript without a response body");
-  }
-  const lumenProgressResponse = await request(baseUrl + "/modules/game/lumen-progress.mjs", { method: "HEAD" });
-  if (lumenProgressResponse.status !== 200 || lumenProgressResponse.body !== "" || !/text\/javascript/.test(lumenProgressResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the Lumen progress module as JavaScript without a response body");
-  }
-  const storageModuleResponse = await request(baseUrl + "/modules/systems/storage.mjs", { method: "HEAD" });
-  if (storageModuleResponse.status !== 200 || storageModuleResponse.body !== "" || !/text\/javascript/.test(storageModuleResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the storage module as JavaScript without a response body");
-  }
-  const cloudModuleResponse = await request(baseUrl + "/modules/systems/cloud-save.mjs", { method: "HEAD" });
-  if (cloudModuleResponse.status !== 200 || cloudModuleResponse.body !== "" || !/text\/javascript/.test(cloudModuleResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the transactional cloud-save module as JavaScript without a response body");
-  }
-  const inputModuleResponse = await request(baseUrl + "/modules/systems/input.mjs", { method: "HEAD" });
-  if (inputModuleResponse.status !== 200 || inputModuleResponse.body !== "" || !/text\/javascript/.test(inputModuleResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the input module as JavaScript without a response body");
-  }
-  const trainingModuleResponse = await request(baseUrl + "/modules/training/state.mjs", { method: "HEAD" });
-  if (trainingModuleResponse.status !== 200 || trainingModuleResponse.body !== "" || !/text\/javascript/.test(trainingModuleResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the training module as JavaScript without a response body");
-  }
-  const trainingReplayResponse = await request(baseUrl + "/modules/training/replay.mjs", { method: "HEAD" });
-  if (trainingReplayResponse.status !== 200 || trainingReplayResponse.body !== "" || !/text\/javascript/.test(trainingReplayResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the training replay module as JavaScript without a response body");
-  }
-  const uiPresentationResponse = await request(baseUrl + "/modules/ui/presentation.mjs", { method: "HEAD" });
-  if (uiPresentationResponse.status !== 200 || uiPresentationResponse.body !== "" || !/text\/javascript/.test(uiPresentationResponse.headers["content-type"] || "")) {
-    errors.push("server HEAD must expose the UI presentation module as JavaScript without a response body");
-  }
   const postResponse = await request(baseUrl + "/index.html", { method: "POST" });
   if (postResponse.status !== 405 || postResponse.headers.allow !== "GET, HEAD") {
     errors.push("server must reject non-read methods with 405 and an Allow header");
@@ -213,20 +158,43 @@ async function main() {
     const baseUrl = "http://127.0.0.1:" + port;
     const html = await waitForServer(baseUrl, child);
     await verifyServerBoundary(baseUrl);
-    const js = await requestText(baseUrl + "/summit-spark.js");
-    const coreFormat = await requestText(baseUrl + "/modules/core/format.mjs");
-    const coreMath = await requestText(baseUrl + "/modules/core/math.mjs");
-    const roomData = await requestText(baseUrl + "/modules/game/room-data.mjs");
-    const worldModel = await requestText(baseUrl + "/modules/game/world-model.mjs");
-    const effectBudget = await requestText(baseUrl + "/modules/game/effect-budget.mjs");
-    const landmarkProgress = await requestText(baseUrl + "/modules/game/landmark-progress.mjs");
-    const audioCues = await requestText(baseUrl + "/modules/game/audio-cues.mjs");
-    const lumenProgress = await requestText(baseUrl + "/modules/game/lumen-progress.mjs");
-    const storageModule = await requestText(baseUrl + "/modules/systems/storage.mjs");
-    const inputModule = await requestText(baseUrl + "/modules/systems/input.mjs");
-    const trainingModule = await requestText(baseUrl + "/modules/training/state.mjs");
-    const trainingReplayModule = await requestText(baseUrl + "/modules/training/replay.mjs");
-    const uiPresentationModule = await requestText(baseUrl + "/modules/ui/presentation.mjs");
+    const entry = await requestText(baseUrl + "/summit-spark.js");
+    const sources = {};
+    for (const file of runtimeModules) {
+      const url = `/${file}?v=${buildVersion}`;
+      const head = await request(baseUrl + url, { method: "HEAD" });
+      if (head.status !== 200 || head.body !== "" || !/text\/javascript/.test(head.headers["content-type"] || "")) {
+        errors.push(`HEAD ${url} must return JavaScript headers without a body`);
+      }
+      sources[file] = await requestText(baseUrl + url);
+      if (sources[file] !== read("public/" + file)) errors.push(`incorrect module served for ${url}`);
+    }
+    const graph = require("./lib/runtime-graph.js").runtimeGraph(buildVersion, file =>
+      file === "summit-spark.js" ? entry : sources[file]);
+    const js = [...graph.values()].join("\n");
+    const {
+      "modules/core/format.mjs": coreFormat,
+      "modules/core/math.mjs": coreMath,
+      "modules/game/room-data.mjs": roomData,
+      "modules/game/world-model.mjs": worldModel,
+      "modules/game/effect-budget.mjs": effectBudget,
+      "modules/game/landmark-progress.mjs": landmarkProgress,
+      "modules/game/audio-cues.mjs": audioCues,
+      "modules/game/lumen-progress.mjs": lumenProgress,
+      "modules/systems/storage.mjs": storageModule,
+      "modules/systems/input.mjs": inputModule,
+      "modules/training/state.mjs": trainingModule,
+      "modules/training/replay.mjs": trainingReplayModule,
+      "modules/ui/training-hud.mjs": trainingHud,
+      "modules/ui/presentation.mjs": uiPresentationModule
+    } = sources;
+    expectIncludes("controls", sources["modules/systems/controls.mjs"], "isSettingsTextEntryTarget");
+    expectIncludes("lifecycle", sources["modules/systems/lifecycle.mjs"], "export function createLifecycle(");
+    expectIncludes("room runtime", sources["modules/game/room-runtime.mjs"], "export function createRoomRuntime(");
+    expectIncludes("player physics", sources["modules/game/player-physics.mjs"], "export function createPlayerPhysics(");
+    expectIncludes("player art", sources["modules/game/player-art.mjs"], "export function createPlayerRenderer(");
+    expectIncludes("training HUD", trainingHud, "export function drawDrillHud(");
+    expectIncludes("training HUD", trainingHud, "export function drawActiveChallengeHud(");
     const css = await requestText(baseUrl + "/summit-spark.css");
     expectNoInlineScript(html);
 
@@ -264,19 +232,6 @@ async function main() {
     ["首次输入开始计时", "松开按键后待命", "修正路线", "REHEARSE"].forEach((marker) => {
       if (js.includes(marker)) errors.push("runtime should not expose quiet-mode prompt text: " + marker);
     });
-    expectIncludes("js", js, `modules/core/format.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/core/math.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/game/room-data.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/game/world-model.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/game/effect-budget.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/game/landmark-progress.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/game/audio-cues.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/game/lumen-progress.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/systems/storage.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/systems/input.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/training/state.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/training/replay.mjs?v=${buildVersion}`);
-    expectIncludes("js", js, `modules/ui/presentation.mjs?v=${buildVersion}`);
     expectIncludes("world model", worldModel, "export function cameraFollowData(");
     expectIncludes("world model", worldModel, "export function phaseBlockActiveData(");
     expectIncludes("UI presentation", uiPresentationModule, "export function roomSplitFeedbackData(");
@@ -324,12 +279,11 @@ async function main() {
       "buildSaveArchive",
       "createCurrentSaveBackup",
       "restoreSaveBackup",
-      "panelMode",
+      "dialogs.mode",
       "importSaveArchive",
       "normalizeSaveArchiveText",
       "updateSaveImportPreview",
       "gamepadDiagnostics",
-      "isSettingsTextEntryTarget",
       "scheduleFrame()"
     ].forEach((marker) => expectIncludes("js", js, marker));
 

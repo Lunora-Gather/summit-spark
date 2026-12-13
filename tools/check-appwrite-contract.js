@@ -23,7 +23,7 @@ try {
   config = {};
 }
 
-const source = read("public/summit-spark.js");
+const source = read("public/modules/account/account.mjs") + "\n" + read("public/modules/systems/save-schema.mjs");
 const services = config.settings?.services || {};
 const protocols = config.settings?.protocols || {};
 const methods = config.settings?.auth?.methods || {};

@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; connect-src 'self' https://fra.cloud.appwrite.io; font-src 'self' data:; form-action 'self'; frame-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; worker-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="build-version" content="20261128-p336">
+  <meta name="build-version" content="20261213-p344">
   <title>山巅微光</title>
   <meta name="theme-color" content="#193b4a">
   <link rel="icon" type="image/svg+xml" href="assets/trail-mark.svg">
-  <link rel="stylesheet" href="summit-spark.css?v=20261128-p336">
+  <link rel="stylesheet" href="summit-spark.css?v=20261213-p344">
 </head>
 <body>
   <main class="shell" aria-label="山巅微光游戏">
@@ -40,8 +40,8 @@
           <div class="counter stat" id="deathCount" aria-label="失误次数">失 0</div>
         </div>
         <div class="hud-actions">
-          <button class="icon-button practice-icon" id="practiceButton" title="练习（P）" type="button" aria-label="练习" aria-controls="settingsPanel" aria-expanded="false">&#9678;</button>
-          <button class="icon-button" id="settingsButton" title="暂停与设置（Esc / O）" type="button" aria-label="暂停与设置" aria-controls="settingsPanel" aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/></svg></button>
+          <button class="icon-button practice-icon" id="practiceButton" aria-keyshortcuts="P" title="练习（P）" type="button" aria-label="练习" aria-controls="settingsPanel" aria-expanded="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4m0 1c5-5 9 4 15-1v10c-6 5-10-4-15 1M2 21h6"/></svg></button>
+          <button class="icon-button" id="settingsButton" aria-keyshortcuts="Escape O" title="暂停与设置（Esc / O）" type="button" aria-label="暂停与设置" aria-controls="settingsPanel" aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/></svg></button>
         </div>
       </div>
 
@@ -64,12 +64,21 @@
           <strong><span id="panelTitle">设置</span><small id="pauseRoom" hidden></small></strong>
           <button class="mini-button" id="settingsClose" type="button" aria-label="关闭设置">&times;</button>
         </div>
+        <section class="leave-prompt" id="leavePrompt" aria-labelledby="leaveTitle" hidden>
+          <strong id="leaveTitle">结束本次攀登？</strong>
+          <p id="leaveHint">已完成的分房成绩和训练记录会保留，当前进度无法续接。</p>
+          <div>
+            <button type="button" id="cancelLeave" aria-describedby="leaveTitle leaveHint">取消</button>
+            <button type="button" id="confirmLeave" aria-describedby="leaveHint">结束并返回主菜单</button>
+          </div>
+        </section>
         <div class="settings-body">
           <div class="settings-column settings-column-main">
             <div id="pauseRetries" class="pause-retries" hidden>
               <button type="button" class="mini-button" id="pauseTerrain" hidden>本房地形</button>
               <button type="button" class="mini-button" data-pause-retry="retry">回到检查点</button>
               <button type="button" class="mini-button" data-touch-command="roomRestart" title="回到房间起点">重开本房</button>
+              <button type="button" class="mini-button" id="leaveRun" aria-controls="leavePrompt">主菜单</button>
             </div>
             <details class="settings-group settings-group-account settings-only">
               <summary aria-expanded="false"><span><svg class="settings-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17H6a4 4 0 0 1-.6-7.96A6 6 0 0 1 17 8a4.5 4.5 0 0 1 1 8.89M12 12v9m-3-6 3-3 3 3"/></svg>账号与云存档</span><small id="accountSummary">未登录</small><span class="settings-group-chevron" aria-hidden="true">›</span></summary>
@@ -83,10 +92,13 @@
                     <span>邮箱</span>
                     <input id="accountEmail" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="accountNote accountStatus" placeholder="name@example.com">
                   </label>
-                  <label class="account-field auth-password-field hidden" id="accountPasswordField">
-                    <span id="accountPasswordLabel">密码</span>
-                    <input id="accountPassword" name="login-password" type="password" autocomplete="current-password" minlength="8" aria-describedby="accountStatus" placeholder="至少 8 位">
-                  </label>
+                  <div class="account-field auth-password-field hidden" id="accountPasswordField">
+                    <label for="accountPassword" id="accountPasswordLabel">密码</label>
+                    <div class="password-editor">
+                      <input id="accountPassword" name="login-password" type="password" autocomplete="current-password" minlength="8" aria-describedby="accountStatus" placeholder="至少 8 位">
+                      <button type="button" id="showPassword" aria-controls="accountPassword" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m3 3 18 18"/></svg></button>
+                    </div>
+                  </div>
                   <button class="text-button auth-password-field hidden" id="accountRecovery" type="button">忘记密码？发送改密邮件</button>
                   <div class="account-code-fields" id="accountCodeFields">
                     <label class="account-field">
@@ -132,7 +144,7 @@
               </div>
             </details>
             <details class="settings-group settings-group-controls settings-only">
-              <summary aria-expanded="false"><span><svg class="settings-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M18 10h.01M7 14h.01M11 14h6"/></svg>控制</span><span class="settings-group-chevron" aria-hidden="true">›</span></summary>
+              <summary aria-expanded="false"><span><svg class="settings-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M18 10h.01M7 14h.01M11 14h6"/></svg>控制</span><small class="setting-preview" data-preview="controls"></small><span class="settings-group-chevron" aria-hidden="true">›</span></summary>
               <div class="settings-group-body">
                 <div class="control-row control-choice">
                   <span>键盘</span>
@@ -217,7 +229,7 @@
               </div>
             </details>
             <details class="settings-group settings-group-audio settings-only">
-              <summary aria-expanded="false"><span><svg class="settings-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg>声音</span><span class="settings-group-chevron" aria-hidden="true">›</span></summary>
+              <summary aria-expanded="false"><span><svg class="settings-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg>声音</span><small class="setting-preview" data-preview="audio"></small><span class="settings-group-chevron" aria-hidden="true">›</span></summary>
               <div class="settings-group-body">
                 <label class="control-row">
                   <span>音效</span>
@@ -229,13 +241,13 @@
                   <span class="range-value" aria-hidden="true">35%</span>
                 </label>
                 <div class="control-row">
-                  <span>试听</span>
-                  <button class="focus-button ghost" id="audioTestButton" type="button" aria-label="播放声音试听">播放</button>
+                  <span id="audioTestStatus">试听</span>
+                  <button class="focus-button ghost" id="audioTestButton" type="button" aria-label="播放声音试听" aria-describedby="audioTestStatus">播放</button>
                 </div>
               </div>
             </details>
             <details class="settings-group settings-group-display settings-only">
-              <summary aria-expanded="false"><span><svg class="settings-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>显示</span><span class="settings-group-chevron" aria-hidden="true">›</span></summary>
+              <summary aria-expanded="false"><span><svg class="settings-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>显示</span><small class="setting-preview" data-preview="display"></small><span class="settings-group-chevron" aria-hidden="true">›</span></summary>
               <div class="settings-group-body">
                 <label class="control-row">
                   <span>克制特效</span>
@@ -243,13 +255,14 @@
                 </label>
                 <label class="control-row">
                   <span>辅助</span>
-                  <select id="assistMode" aria-label="辅助模式">
+                  <select id="assistMode" aria-label="辅助模式" aria-describedby="assistNote">
                     <option value="off">关闭</option>
                     <option value="gentle">舒缓</option>
                   </select>
                 </label>
+                <p id="assistNote" class="assist-note" role="status"></p>
                 <label class="control-row">
-                  <span>低性能</span>
+                  <span>低性能模式</span>
                   <input id="lowPerformanceToggle" type="checkbox">
                 </label>
                 <label class="control-row">
@@ -257,12 +270,12 @@
                   <input id="practiceLinesToggle" type="checkbox" checked>
                 </label>
                 <label class="control-row">
-                  <span>影子</span>
+                  <span>残影透明度</span>
                   <input id="ghostOpacitySlider" type="range" min="0.2" max="1" step="0.05" value="0.75">
                   <span class="range-value" aria-hidden="true">75%</span>
                 </label>
                 <label class="control-row">
-                  <span>震动</span>
+                  <span>画面震动</span>
                   <input id="shakeSlider" type="range" min="0" max="1" step="0.05" value="0">
                   <span class="range-value" aria-hidden="true">0%</span>
                 </label>
@@ -277,10 +290,11 @@
             <details class="settings-group settings-group-room practice-only">
               <summary aria-expanded="false"><span>选择房间 <small id="selectedRoomLabel"></small></span><span class="settings-group-chevron" aria-hidden="true">›</span></summary>
               <div class="settings-group-body">
-                <label class="control-row control-row-room">
-                  <span>房间</span>
-                  <select id="roomSelect"></select>
-                </label>
+                <div class="room-picker" role="group" aria-label="切换练习房间">
+                  <button type="button" data-room-step="-1" aria-label="上一房" aria-controls="roomSelect roomBrief"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+                  <select id="roomSelect" aria-label="练习房间"></select>
+                  <button type="button" data-room-step="1" aria-label="下一房" aria-controls="roomSelect roomBrief"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+                </div>
                 <div class="room-brief" id="roomBrief">R1 房间目标</div>
                 <details class="room-terrain" id="roomTerrain">
                   <summary>查看房间地形</summary>
@@ -401,12 +415,14 @@
           <h1>山巅微光</h1>
           <div class="entry-options">
             <button class="entry-option guest" id="guestEntryButton" type="button">
+              <svg class="entry-symbol" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 19 8-14 5 9 3-5 5 10H2Zm5-9 3 2 3-2"/><circle cx="17.5" cy="4" r="1.5"/></svg>
               <span>
                 <strong>开始攀登</strong>
                 <small>无需账号 · 进度仅保存在此设备</small>
               </span>
             </button>
             <button class="entry-option account" id="accountEntryButton" type="button">
+              <svg class="entry-symbol" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 18H6a4.5 4.5 0 0 1-.5-9A7 7 0 0 1 19 10a4 4 0 0 1-1 8h-1M12 20v-9m-3 3 3-3 3 3"/></svg>
               <span>
                 <strong>邮箱登录</strong>
                 <small>云端保存 · 可在不同设备继续</small>
@@ -460,6 +476,6 @@
     </aside>
   </main>
 
-  <script src="summit-spark.js?v=20261128-p336"></script>
+  <script src="summit-spark.js?v=20261213-p344"></script>
 </body>
 </html>

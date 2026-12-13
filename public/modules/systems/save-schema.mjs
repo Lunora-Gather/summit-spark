@@ -1,0 +1,14 @@
+export const BEST_TIME_KEY = "summit-spark-best-time";
+export const ROOM_BESTS_KEY = "summit-spark-room-bests";
+export const ROOM_PATHS_KEY = "summit-spark-room-paths";
+export const ROOM_FOCUS_KEY = "summit-spark-room-focus";
+export const PROFILE_KEY = "summit-spark-profile";
+export const SETTINGS_KEY = "summit-spark-settings";
+export const SETTINGS_SCHEMA_VERSION = 4;
+export const PROFILE_SCHEMA_VERSION = 3;
+export const ROOM_FOCUS_SCHEMA_VERSION = 2;
+export const SAVE_ARCHIVE_SCHEMA_VERSION = 1;
+export const SAVE_ARCHIVE_KIND = "summit-spark-save";
+export const SAVE_BACKUP_KEY = "summit-spark-save-backup";
+export const SAVE_ARCHIVE_MAX_CHARS = 1000000;
+export const BEST_FLOW_KEY = "summit-spark-best-flow";

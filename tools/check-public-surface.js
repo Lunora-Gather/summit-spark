@@ -27,7 +27,10 @@ function extractOne(label, source, pattern) {
 const gameHtml = read("public/index.html");
 const playtestChecklist = read("PLAYTEST_CHECKLIST.md");
 const pagesWorkflow = read(".github/workflows/pages.yml");
-const runtimeSource = read("public/summit-spark.js");
+const runtimeSource = require("./lib/runtime-graph.js").runtimeSource();
+const playerArt = read("public/modules/game/player-art.mjs");
+const scenery = read("public/modules/game/scenery.mjs");
+const obstacles = read("public/modules/game/obstacles.mjs");
 const stylesheetSource = read("public/summit-spark.css");
 const coreFormatSource = read("public/modules/core/format.mjs");
 const coreMathSource = read("public/modules/core/math.mjs");
@@ -35,6 +38,9 @@ const roomDataSource = read("public/modules/game/room-data.mjs");
 const worldModelSource = read("public/modules/game/world-model.mjs");
 const effectBudgetSource = read("public/modules/game/effect-budget.mjs");
 const landmarkProgressSource = read("public/modules/game/landmark-progress.mjs");
+const roomRuntime = read("public/modules/game/room-runtime.mjs");
+const audioSource = read("public/modules/systems/audio.mjs");
+const dialogsSource = read("public/modules/ui/dialogs.mjs");
 const audioCuesSource = read("public/modules/game/audio-cues.mjs");
 const lumenProgressSource = read("public/modules/game/lumen-progress.mjs");
 const storageSource = read("public/modules/systems/storage.mjs");
@@ -58,77 +64,6 @@ const jsVersion = extractOne(
   gameHtml,
   /summit-spark\.js\?v=([^"]+)/
 );
-const coreFormatVersion = extractOne(
-  "core format module version",
-  runtimeSource,
-  /modules\/core\/format\.mjs\?v=([^"]+)"/
-);
-const coreMathVersion = extractOne(
-  "core math module version",
-  runtimeSource,
-  /modules\/core\/math\.mjs\?v=([^"]+)"/
-);
-const roomDataVersion = extractOne(
-  "room data module version",
-  runtimeSource,
-  /modules\/game\/room-data\.mjs\?v=([^"]+)"/
-);
-const worldModelVersion = extractOne(
-  "world model module version",
-  runtimeSource,
-  /modules\/game\/world-model\.mjs\?v=([^"]+)"/
-);
-const terrainArtVersion = extractOne(
-  "terrain art module version",
-  runtimeSource,
-  /modules\/game\/terrain-art\.mjs\?v=([^"]+)"/
-);
-const effectBudgetVersion = extractOne(
-  "effect budget module version",
-  runtimeSource,
-  /modules\/game\/effect-budget\.mjs\?v=([^"]+)"/
-);
-const landmarkProgressVersion = extractOne(
-  "landmark progress module version",
-  runtimeSource,
-  /modules\/game\/landmark-progress\.mjs\?v=([^"]+)"/
-);
-const audioCuesVersion = extractOne(
-  "audio cues module version",
-  runtimeSource,
-  /modules\/game\/audio-cues\.mjs\?v=([^"]+)"/
-);
-const lumenProgressVersion = extractOne(
-  "Lumen progress module version",
-  runtimeSource,
-  /modules\/game\/lumen-progress\.mjs\?v=([^"]+)"/
-);
-const storageVersion = extractOne(
-  "storage module version",
-  runtimeSource,
-  /modules\/systems\/storage\.mjs\?v=([^"]+)"/
-);
-const inputVersion = extractOne(
-  "input module version",
-  runtimeSource,
-  /modules\/systems\/input\.mjs\?v=([^"]+)"/
-);
-const trainingVersion = extractOne(
-  "training state module version",
-  runtimeSource,
-  /modules\/training\/state\.mjs\?v=([^"]+)"/
-);
-const trainingReplayVersion = extractOne(
-  "training replay module version",
-  runtimeSource,
-  /modules\/training\/replay\.mjs\?v=([^"]+)"/
-);
-const uiPresentationVersion = extractOne(
-  "UI presentation module version",
-  runtimeSource,
-  /modules\/ui\/presentation\.mjs\?v=([^"]+)"/
-);
-
 if (buildVersion && cssVersion && buildVersion !== cssVersion) {
   fail(`css version ${cssVersion} does not match build version ${buildVersion}`);
 }
@@ -137,64 +72,12 @@ if (buildVersion && jsVersion && buildVersion !== jsVersion) {
   fail(`js version ${jsVersion} does not match build version ${buildVersion}`);
 }
 
-if (buildVersion && coreFormatVersion && buildVersion !== coreFormatVersion) {
-  fail(`core format version ${coreFormatVersion} does not match build version ${buildVersion}`);
-}
-
-if (buildVersion && coreMathVersion && buildVersion !== coreMathVersion) {
-  fail(`core math version ${coreMathVersion} does not match build version ${buildVersion}`);
-}
-
-if (buildVersion && roomDataVersion && buildVersion !== roomDataVersion) {
-  fail(`room data version ${roomDataVersion} does not match build version ${buildVersion}`);
-}
-if (buildVersion && worldModelVersion && buildVersion !== worldModelVersion) {
-  fail(`world model version ${worldModelVersion} does not match build version ${buildVersion}`);
-}
-if (buildVersion && terrainArtVersion && buildVersion !== terrainArtVersion) {
-  fail(`terrain art version ${terrainArtVersion} does not match build version ${buildVersion}`);
-}
-if (buildVersion && effectBudgetVersion && buildVersion !== effectBudgetVersion) {
-  fail(`effect budget version ${effectBudgetVersion} does not match build version ${buildVersion}`);
-}
-if (buildVersion && landmarkProgressVersion && buildVersion !== landmarkProgressVersion) {
-  fail(`landmark progress version ${landmarkProgressVersion} does not match build version ${buildVersion}`);
-}
-if (buildVersion && audioCuesVersion && buildVersion !== audioCuesVersion) {
-  fail(`audio cues version ${audioCuesVersion} does not match build version ${buildVersion}`);
-}
-if (buildVersion && lumenProgressVersion && buildVersion !== lumenProgressVersion) {
-  fail(`Lumen progress version ${lumenProgressVersion} does not match build version ${buildVersion}`);
-}
-
-if (buildVersion && storageVersion && buildVersion !== storageVersion) {
-  fail(`storage version ${storageVersion} does not match build version ${buildVersion}`);
-}
-
-if (buildVersion && inputVersion && buildVersion !== inputVersion) {
-  fail(`input version ${inputVersion} does not match build version ${buildVersion}`);
-}
-if (buildVersion && trainingVersion && buildVersion !== trainingVersion) {
-  fail(`training version ${trainingVersion} does not match build version ${buildVersion}`);
-}
-if (buildVersion && trainingReplayVersion && buildVersion !== trainingReplayVersion) {
-  fail(`training replay version ${trainingReplayVersion} does not match build version ${buildVersion}`);
-}
-if (buildVersion && uiPresentationVersion && buildVersion !== uiPresentationVersion) {
-  fail(`UI presentation version ${uiPresentationVersion} does not match build version ${buildVersion}`);
-}
-
 if (!playtestChecklist.includes("meta build-version") || !playtestChecklist.includes("node tools/check-public-surface.js")) {
   fail("PLAYTEST_CHECKLIST.md should verify the current build through the public-surface check");
 }
 
 if (/20\d{6}-p\d+/.test(playtestChecklist)) {
   fail("PLAYTEST_CHECKLIST.md should not pin a release build that becomes stale after the next update");
-}
-
-for (const match of runtimeSource.matchAll(/import\("\.\/([^"?]+)\?v=([^"\)]+)"\)/g)) {
-  if (!fs.existsSync(path.join(root, "public", match[1]))) fail(`missing imported module ${match[1]}`);
-  if (match[2] !== buildVersion) fail(`imported module ${match[1]} has stale version ${match[2]}`);
 }
 
 const requiredFragments = [
@@ -229,39 +112,35 @@ if (pagesWorkflow.includes("path: .\n")) {
 if (!runtimeSource.includes("window.self !== window.top") || !runtimeSource.includes("document.body.replaceChildren(notice)")) {
   fail("public runtime must stop before initialization when embedded by another page");
 }
-if (!runtimeSource.includes('import("./modules/core/format.mjs?v=')
-  || !coreFormatSource.includes("export function formatTime(")
+if (!coreFormatSource.includes("export function formatTime(")
   || !coreFormatSource.includes("export function formatLocalDateTime(")
   || !runtimeSource.includes("formatLocalDateTime(cloudRow.$updatedAt)")
   || /\bfunction\s+formatCloudTime\s*\(/.test(runtimeSource)) {
   fail("public runtime must consume the versioned core format module");
 }
-if (!runtimeSource.includes('import("./modules/core/math.mjs?v=') || !coreMathSource.includes("export function aabb(")) {
+if (!coreMathSource.includes("export function aabb(")) {
   fail("public runtime must consume the versioned core math module");
 }
-if (!runtimeSource.includes('import("./modules/game/room-data.mjs?v=')
-  || !roomDataSource.includes("export const maps = [")
+if (!roomDataSource.includes("export const maps = [")
   || !roomDataSource.includes("export const ROOM_LANDMARKS = [")
   || !roomDataSource.includes("export const CHAPTER_SURFACE_KINDS = [")
   || !roomDataSource.includes("export const CHAPTER_SURFACE_FEEDBACK = [")
   || !roomDataSource.includes("export const MECHANIC_FIRST_TOUCH_CUES = {")
   || !roomDataSource.includes("export function mechanicFirstTouchCueData(")
-  || !runtimeSource.includes("drawRoomLandmark(ambientTime, atmosphere, opacity === 0)")
+  || !scenery.includes("drawRoomLandmark(ambientTime, atmosphere, frame, 1 - opacity)")
   || !roomDataSource.includes("].forEach(deepFreeze);")) {
   fail("public runtime must consume the versioned immutable room data and landmark module");
 }
-if (!runtimeSource.includes('import("./modules/game/world-model.mjs?v=')
-  || !worldModelSource.includes("export function roomWorldData(")
+if (!worldModelSource.includes("export function roomWorldData(")
   || !worldModelSource.includes("export function cameraFollowData(")
   || !worldModelSource.includes("export function phaseBlockActiveData(")
   || !worldModelSource.includes("export function driftShardPositionData(")
   || !runtimeSource.includes("cameraFollowData({")
-  || !runtimeSource.includes("phaseBlockActiveData({")
-  || !runtimeSource.includes("driftShardPositionData({")) {
+  || !obstacles.includes("phaseBlockActiveData({")
+  || !obstacles.includes("driftShardPositionData({")) {
   fail("public runtime must consume the versioned pure world and dynamic-obstacle model");
 }
-if (!runtimeSource.includes('import("./modules/game/effect-budget.mjs?v=')
-  || !effectBudgetSource.includes("export function effectQueueLimit(")
+if (!effectBudgetSource.includes("export function effectQueueLimit(")
   || !effectBudgetSource.includes("export function enforceEffectQueueBudget(")
   || !runtimeSource.includes('budgetEffectQueue("particles", particles)')
   || !runtimeSource.includes('budgetEffectQueue("ghosts", ghosts)')
@@ -269,8 +148,7 @@ if (!runtimeSource.includes('import("./modules/game/effect-budget.mjs?v=')
   || !runtimeSource.includes('budgetEffectQueue("lightTrails", lightTrails)')) {
   fail("public runtime must consume and enforce the shared effect queue budgets");
 }
-if (!runtimeSource.includes('import("./modules/game/landmark-progress.mjs?v=')
-  || !landmarkProgressSource.includes("export function mountainGateLandmarkProgress(")
+if (!landmarkProgressSource.includes("export function mountainGateLandmarkProgress(")
   || !landmarkProgressSource.includes("export function oldPeakRelayLandmarkProgress(")
   || !runtimeSource.includes("mountainGateLandmarkProgress: mountainGateLandmarkProgressData")
   || !runtimeSource.includes("oldPeakRelayLandmarkProgress: oldPeakRelayLandmarkProgressData")) {
@@ -310,42 +188,39 @@ if (runtimeSource.includes("while (lightTrails.length > 18)")) {
     fail(`public runtime must not restore obsolete quiet-failure pipeline marker ${marker}`);
   }
 });
-if (!runtimeSource.includes('import("./modules/game/audio-cues.mjs?v=')
-  || !audioCuesSource.includes("export const CHAPTER_AUDIO_PROFILES")
+if (!audioCuesSource.includes("export const CHAPTER_AUDIO_PROFILES")
   || !audioCuesSource.includes("export function ambientChapterCueData(")
   || !audioCuesSource.includes("export function chapterEntryCueData(")
   || !audioCuesSource.includes("export function summitCueData(")
-  || !runtimeSource.includes("playChapterEntrySound(chapterTransitionChapter, chapterTransitionFromChapter)")
-  || !runtimeSource.includes("clearAmbientVoices()")
-  || !runtimeSource.includes("playSummitSound()")) {
+  || !runtimeSource.includes("chapterEntryCueData(game.chapterTransitionChapter, game.chapterTransitionFromChapter)")
+  || !runtimeSource.includes("audio.resetAmbient()")
+  || !runtimeSource.includes("audio.playScheduledCue(audioCues.summitCueData())")) {
   fail("public runtime must consume chapter-owned ambient, transition and summit audio cues");
 }
 if (runtimeSource.includes("const AMBIENT_CHAPTER_CHORDS")) {
   fail("public runtime must not duplicate chapter audio profile ownership");
 }
-if (!runtimeSource.includes('import("./modules/game/lumen-progress.mjs?v=')
-  || !lumenProgressSource.includes("export function resetRoomLumenProgressData(")
+if (!lumenProgressSource.includes("export function resetRoomLumenProgressData(")
   || !lumenProgressSource.includes("export function roomLumenCheckpointData(")
   || !lumenProgressSource.includes("export function restoreRoomLumenCheckpointData(")
-  || !runtimeSource.includes("const reset = resetRoomLumenProgressData(collected, roomIndex);")
+  || !runtimeSource.includes("const reset = resetRoomLumenProgressData(game.collected, game.roomIndex);")
   || !runtimeSource.includes("collected = reset.collected;")) {
   fail("public runtime must delegate provisional Lumen rollback and validated midpoint snapshots to the game model");
 }
-if (!runtimeSource.includes("const returnedFromRoom = roomIndex;")
-  || !runtimeSource.includes("beginChapterTransition(returnedFromRoom, roomIndex);")
-  || !runtimeSource.includes("roomAttemptClean = true;\n      player.respawnRoom = roomIndex;")
+if (!runtimeSource.includes("const returnedFromRoom = game.roomIndex;")
+  || !runtimeSource.includes("beginChapterTransition(returnedFromRoom, game.roomIndex);")
+  || !runtimeSource.includes("roomAttemptClean = true;\n      player.respawnRoom = game.roomIndex;")
   || !runtimeSource.includes("player.respawnLumens = currentRoomLumenSnapshot();")
   || !runtimeSource.includes('setGameStatus("已回退 · 本房 Drill 已暂停")')
-  || !runtimeSource.includes("activeDrill = null;\n        clearFocusPopup();")) {
+  || !runtimeSource.includes("activeDrill = null;\n        notices.clearFocusPopup();")) {
   fail("backward room transitions must restore chapter cues, re-arm Clean state and preserve banked Lumens");
 }
 if (!runtimeSource.includes('action === "prepareBackwardTransition"')
-  || !runtimeSource.includes("attempt clean ${roomAttemptClean ? 1 : 0}")
-  || !runtimeSource.includes("drill ${activeDrill ? activeDrill.room + 1 : 0}")) {
+  || !runtimeSource.includes("attempt clean ${game.roomAttemptClean ? 1 : 0}")
+  || !runtimeSource.includes("drill ${practice.activeDrill ? practice.activeDrill.room + 1 : 0}")) {
   fail("local transition probes should expose the backward Clean/reward boundary without adding a production control");
 }
-if (!runtimeSource.includes('import("./modules/training/replay.mjs?v=')
-  || !trainingReplaySource.includes("export const REPLAY_ACTION_LABELS")
+if (!trainingReplaySource.includes("export const REPLAY_ACTION_LABELS")
   || !trainingReplaySource.includes("export function replayActionMarkersData(")
   || !trainingReplaySource.includes("export function replayGhostStateData(")
   || !runtimeSource.includes("drawReplayTag(path[0].x, path[0].y - 18, \"PB 路线\"")
@@ -354,7 +229,7 @@ if (!runtimeSource.includes('import("./modules/training/replay.mjs?v=')
   || !runtimeSource.includes("replayGhostStateData(ghost)")) {
   fail("practice replay must distinguish PB/current paths and explain bounded action transitions");
 }
-if (!runtimeSource.includes('import("./modules/game/terrain-art.mjs?v=') || !runtimeSource.includes("ledges: rockRuns(rows, index)") || !runtimeSource.includes("paintLedge(surface, run, TILE, rockMaterials[kind], roomIndex, image)")) {
+if (!roomRuntime.includes("ledges: rockRuns(rows, index)") || !runtimeSource.includes("paintLedge(surface, run, TILE, rockMaterials[kind], game.roomIndex, image)")) {
   fail("playable terrain should group the collision map into painted chapter ledges");
 }
 if (!runtimeSource.includes("CHAPTER_SURFACE_FEEDBACK[chapter]")
@@ -371,46 +246,46 @@ if (!runtimeSource.includes("function emitSurfaceWallContact(")
 if (!runtimeSource.includes("function restoreGroundDashCharge()")
   || (runtimeSource.match(/restoreGroundDashCharge\(\);/g) || []).length < 2
   || !runtimeSource.includes('if (restoreDashCharge()) triggerActionVisual("recharge", 0.26);')
-  || !runtimeSource.includes('const recharge = visualRatio("recharge", 0.26);')
-  || !runtimeSource.includes("ctx.ellipse(cx, player.y + player.h + 1.5")
-  || runtimeSource.includes("hairColor = player.dashes")
-  || runtimeSource.includes("hairColor = recharge")) {
+  || !playerArt.includes('const recharge = visualRatio("recharge", 0.26);')
+  || !playerArt.includes("ctx.ellipse(cx, player.y + player.h + 1.5")
+  || playerArt.includes("hairColor = player.dashes")
+  || playerArt.includes("hairColor = recharge")) {
   fail("ground dash recharge should use a foot-level pulse while the climber hair remains state-independent");
 }
-if (!runtimeSource.includes("const relayChainPath = [];")
-  || !runtimeSource.includes("const chain = scoreRelayChain(relay);")
+if (!runtimeSource.includes("relayChainPath: []")
+  || !runtimeSource.includes("const chain = scoring.scoreRelayChain(relay);")
   || !runtimeSource.includes("relayChainPath.push({ x: relay.x, y: relay.y });")
-  || !runtimeSource.includes("if (relayChainPath.length > 4) relayChainPath.splice(0, relayChainPath.length - 4);")
+  || !runtimeSource.includes("if (game.relayChainPath.length > 4) game.relayChainPath.splice(0, game.relayChainPath.length - 4);")
   || (runtimeSource.match(/relayChainPath\.length = 0;/g) || []).length < 3
   || !runtimeSource.includes("function drawActiveRelayThread(time)")
-  || !runtimeSource.includes("drawRelayRoutes(time);\n    drawActiveRelayThread(time);\n    drawVelocityWake(time);")
+  || !runtimeSource.includes("drawRelayRoutes(time);\n    entityArt.drawActiveRelayThread(time);\n    overlayArt.drawVelocityWake(time);")
   || !runtimeSource.includes("points.length >= 3 ? palette.gold")
-  || !runtimeSource.includes("if (!prefersReducedMotion && !settings.calmEffects && !settings.lowPerformance)")) {
+  || !runtimeSource.includes("if (!view.prefersReducedMotion && !settings.calmEffects && !settings.lowPerformance)")) {
   fail("Relay activation order should render one bounded in-world thread that clears with the chain and respects comfort modes");
 }
-if (!runtimeSource.includes("awakened: false")
+if (!roomRuntime.includes("awakened: false")
   || !runtimeSource.includes("relay.awakened = true;")
   || !runtimeSource.includes("function relayLandmarkProgress()")
   || !runtimeSource.includes("return oldPeakRelayLandmarkProgressData(")
   || !landmarkProgressSource.includes('"triple-link",\n  "switchback",\n  "broken-gate"')
   || !landmarkProgressSource.includes("return awakenedRelayProgress(relays);")
-  || !runtimeSource.includes("function drawProgressiveLandmarkPath(points, progress)")
-  || !runtimeSource.includes("function drawRelayLandmarkResponse(kind, progress, time, atmosphere)")
-  || !runtimeSource.includes("drawRelayLandmarkResponse(landmark.kind, relayLandmarkProgress(), time, atmosphere);")
-  || !runtimeSource.includes('"broken-gate": [[-72, -50], [-38, -78], [-5, -54], [7, -67], [18, -62], [42, -80], [72, -50]]')
-  || runtimeSource.includes("hairColor = relayLandmarkProgress")) {
+  || !scenery.includes("function drawProgressiveLandmarkPath(points, progress)")
+  || !scenery.includes("function drawRelayLandmarkResponse(kind, progress, time, atmosphere,")
+  || !scenery.includes("drawRelayLandmarkResponse(landmark.kind, relayProgress, time, atmosphere, frame);")
+  || !scenery.includes('"broken-gate": [[-72, -50], [-38, -78], [-5, -54], [7, -67], [18, -62], [42, -80], [72, -50]]')
+  || playerArt.includes("hairColor = relayLandmarkProgress")) {
   fail("Old Peak Relay progress should remain an attempt-local environmental landmark response without recoloring the climber");
 }
 if (!runtimeSource.includes("function gateLandmarkProgress()")
   || !runtimeSource.includes("return mountainGateLandmarkProgressData(kind, {")
   || !runtimeSource.includes("return oldPeakRelayLandmarkProgressData(")
-  || !runtimeSource.includes("function drawGateLandmarkResponse(kind, progress, time)")
-  || !runtimeSource.includes("drawGateLandmarkResponse(landmark.kind, gateLandmarkProgress(), time);")
+  || !scenery.includes("function drawGateLandmarkResponse(kind, progress, time,")
+  || !scenery.includes("drawGateLandmarkResponse(landmark.kind, gateProgress, time, frame);")
   || !runtimeSource.includes("gate ${gateLandmarkProgress().toFixed(2)}")
   || !landmarkProgressSource.includes('if (kind === "gate-steps") return roomTech.spark === true ? 1 : 0;')
   || !landmarkProgressSource.includes('if (kind === "relay-bridge") return awakenedRelayProgress(options?.relays);')
   || !landmarkProgressSource.includes('if (kind === "mist-springs")')
-  || runtimeSource.includes("hairColor = gateLandmarkProgress")) {
+  || playerArt.includes("hairColor = gateLandmarkProgress")) {
   fail("Mountain Gate lesson progress should wake only its existing room landmarks without adding UI or recoloring the climber");
 }
 for (const trigger of [
@@ -422,7 +297,7 @@ for (const trigger of [
 ]) {
   if (!runtimeSource.includes(trigger)) fail(`public runtime should trigger ${trigger} on first mechanic contact`);
 }
-if (!runtimeSource.includes("drawRouteFocusCue(time);\n    drawFeelCue(time);")
+if (!runtimeSource.includes("drawRouteFocusCue(time);\n    overlayArt.drawFeelCue(time);")
   || !runtimeSource.includes("setGameStatus(`${cue.title}：${cue.detail}`)")
   || runtimeSource.includes("triggerSparkVariantVisual(variant);\n    showFeelCue(")) {
   fail("public runtime should render and announce one-shot mechanic cues without per-Spark text noise");
@@ -478,7 +353,7 @@ for (const declaration of runtimeSource.matchAll(/^  let\s+([A-Za-z_$][\w$]*)\b/
   }
   if (reads === 0) fail(`public runtime mutable state ${name} is written but never read`);
 }
-const surfaceConsumerSource = `${gameHtml}\n${runtimeSource}`;
+const surfaceConsumerSource = `${gameHtml}\n${runtimeSource}\n${dialogsSource}`;
 const stylesheetClasses = new Set(
   [...stylesheetSource.replace(/url\([^)]*\)/gi, "").matchAll(/\.([A-Za-z_][\w-]*)/g)].map((match) => match[1])
 );
@@ -501,20 +376,20 @@ for (const feedback of [
   "const enteredUpdraft = !wasInUpdraft && !player.inUpdraft",
   'playSound("wind", 0.58)',
   'playSound("checkpoint", 0.72)',
-  'setGameStatus(`检查点已点亮 · R${roomIndex + 1}`)',
+  'setGameStatus(`检查点已点亮 · R${game.roomIndex + 1}`)',
   'playSound("crack", 0.62)',
   'playSound("crumble", block.rippleOrder === 0 ? 0.72 : 0.46)'
 ]) {
-  if (!runtimeSource.includes(feedback)) fail(`world feedback chain missing ${feedback}`);
+  if (!(runtimeSource + audioCuesSource).includes(feedback)) fail(`world feedback chain missing ${feedback}`);
 }
 if (!runtimeSource.includes("drawUpdraftPlayerWake(fieldBounds, motionTime, pulse);")
   || !runtimeSource.includes("function drawUpdraftPlayerWake(fieldBounds, time, pulse)")
   || !runtimeSource.includes("if (!player.inUpdraft || !aabb(getPlayerBox(), fieldBounds)) return;")
   || !runtimeSource.includes("(-player.vy + 180) / 520")
   || !runtimeSource.includes("for (const side of [-1, 1])")
-  || !runtimeSource.includes("if (!prefersReducedMotion && !settings.calmEffects && !settings.lowPerformance)")
+  || !runtimeSource.includes("if (!view.prefersReducedMotion && !settings.calmEffects && !settings.lowPerformance)")
   || runtimeSource.indexOf("drawEntities(time);") > runtimeSource.indexOf("if (player.deadTimer <= 0) drawPlayer(time);")
-  || runtimeSource.includes("hairColor = player.inUpdraft")) {
+  || playerArt.includes("hairColor = player.inUpdraft")) {
   fail("occupied updrafts should draw a player-relative paired wake behind the fixed-hair climber with comfort fallbacks");
 }
 if (!runtimeSource.includes("drawActiveEchoMemory(anchor, time);")
@@ -525,30 +400,26 @@ if (!runtimeSource.includes("drawActiveEchoMemory(anchor, time);")
   || runtimeSource.indexOf("drawEntities(time);") > runtimeSource.indexOf("if (player.deadTimer <= 0) drawPlayer(time);")
   || runtimeSource.includes("ctx.moveTo(anchor.x, anchor.y);")
   || runtimeSource.includes("ctx.lineTo(player.x + player.w / 2, player.y + player.h / 2);")
-  || runtimeSource.includes("hairColor = echoAnchor")) {
+  || playerArt.includes("hairColor = echoAnchor")) {
   fail("Echo readiness should stay local to the active anchor instead of drawing a room-spanning tether");
 }
-if (!runtimeSource.includes("drawSummitConstellation(ambientTime, atmosphere);")
-  || !runtimeSource.includes("function drawSummitConstellation(time, atmosphere)")
+if (!scenery.includes("drawSummitConstellation(ambientTime, atmosphere, frame);")
+  || !scenery.includes("function drawSummitConstellation(time, atmosphere,")
   || !runtimeSource.includes("collected.size / totalLumens")
-  || !runtimeSource.includes("const segmentProgress = progress * (stars.length - 1);")
-  || !runtimeSource.includes("Math.max(0, Math.min(1, segmentProgress - i))")
-  || !runtimeSource.includes("if (progress <= 0)")
-  || !runtimeSource.includes("prefersReducedMotion ? 0")
-  || runtimeSource.includes("hairColor = collected.size")) {
+  || !scenery.includes("const segmentProgress = progress * (stars.length - 1);")
+  || !scenery.includes("Math.max(0, Math.min(1, segmentProgress - i))")
+  || !scenery.includes("if (progress <= 0)")
+  || !scenery.includes("prefersReducedMotion ? 0")
+  || playerArt.includes("hairColor = collected.size")) {
   fail("Star Summit's existing background constellation should respond continuously to current-run Lumens without recoloring the climber");
 }
-if (!runtimeSource.includes("const CRUMBLE_RIPPLE_DELAY = 0.065;")
-  || !runtimeSource.includes("function activeCrumbleStrip(origin)")
-  || !runtimeSource.includes("if (chapterIndexForRoom(roomIndex) !== 2) return [origin];")
-  || !runtimeSource.includes("room.entities.crumble.get(`${x}:${origin.y}`)")
-  || !runtimeSource.includes("function armCrumbleStrip(origin)")
-  || !runtimeSource.includes("block.rippleDelay = order * CRUMBLE_RIPPLE_DELAY;")
-  || !runtimeSource.includes("if (block.rippleDelay > 0) continue;")
+if (!obstacles.includes("export const CRUMBLE_RIPPLE_DELAY = 0.065;")
+  || !roomRuntime.includes("createCrumbleBlock(x, y)")
+  || !runtimeSource.includes("obstacles.advance(game.room, player, chapterIndexForRoom(game.roomIndex), dt)")
   || !runtimeSource.includes("const queued = block?.rippleDelay > 0")
   || !runtimeSource.includes("block.rippleOrder === 0 ? 0.72 : 0.46")
-  || !runtimeSource.includes('name === "land" || name === "crumble"')
-  || runtimeSource.includes("hairColor = block.rippleDelay")) {
+  || !audioSource.includes('name === "land" || name === "crumble"')
+  || playerArt.includes("hairColor = block.rippleDelay")) {
   fail("Wind Gorge crumble strips should expose a bounded same-row fracture ripple without changing Star Summit or the climber");
 }
 if (!runtimeSource.includes("const SPRING_APEX_WINDOW = 0.62;")
@@ -562,16 +433,16 @@ if (!runtimeSource.includes("const SPRING_APEX_WINDOW = 0.62;")
   || !runtimeSource.includes('showFeelCue("SPRING APEX", "顶点冲刺"')
   || !runtimeSource.includes('triggerActionVisual("springApex", 0.34)')
   || !runtimeSource.includes("const dashSpeed = DASH_SPEED * (player.overdrive > 0 ? OVERDRIVE_DASH_MULT : 1);")
-  || runtimeSource.includes("hairColor = springApex")) {
+  || playerArt.includes("hairColor = springApex")) {
   fail("spring apex timing should be rewarded without changing dash speed or recoloring the climber");
 }
-if (!runtimeSource.includes("Number.isFinite(soundCooldowns[name])")) {
+if (!audioSource.includes("previous !== undefined && now - previous < cooldown")) {
   fail("sound cooldowns should suppress same-frame world feedback even at audio time zero");
 }
-if (!runtimeSource.includes("let summitChapterResult = null")
-  || !runtimeSource.includes("summitChapterResult = chapterResultForTransition(chapterIndexForRoom(roomIndex))")
-  || !runtimeSource.includes("summitChapterResultText(summitChapterResult)")
-  || !runtimeSource.includes("clearSplitPopup();\n    clearMasteryPopup();\n    clearFocusPopup();")) {
+if (!runtimeSource.includes("summitChapterResult: null")
+  || !runtimeSource.includes("summitChapterResult = attempts.chapterResultForTransition(chapterIndexForRoom(game.roomIndex))")
+  || !runtimeSource.includes("summitChapterResultText(game.summitChapterResult)")
+  || !runtimeSource.includes("clearSplitPopup();\n    notices.clearMasteryPopup();\n    notices.clearFocusPopup();")) {
   fail("summit reveal must own final-act evidence without overlapping expiring room-result overlays");
 }
 if (!uiPresentationSource.includes("export function postRunReviewData(")
@@ -581,21 +452,20 @@ if (!uiPresentationSource.includes("export function postRunReviewData(")
   fail("summit review must use current-run evidence before falling back to long-term practice priorities");
 }
 if (!roomDataSource.includes('resolve: "断开的旧路，被你重新连起。"')
-  || !runtimeSource.includes("let chapterTransitionFromChapter = -1")
-  || !runtimeSource.includes("let chapterTransitionFromResult = null")
-  || !runtimeSource.includes("chapterResultForTransition(chapterTransitionFromChapter)")
-  || !runtimeSource.includes("chapterTransitionResultText(chapterTransitionFromResult)")
+  || !runtimeSource.includes("chapterTransitionFromChapter: -1")
+  || !runtimeSource.includes("chapterTransitionFromResult: null")
+  || !runtimeSource.includes("chapterResultForTransition(game.chapterTransitionFromChapter)")
+  || !runtimeSource.includes("chapterTransitionResultText(game.chapterTransitionFromResult)")
   || !runtimeSource.includes("drawChapterTransitionCopy({")
   || !uiPresentationSource.includes("export function chapterTransitionResultData(")) {
   fail("chapter transitions must close the previous act before presenting the next act");
 }
 for (const name of ["ROOM_TARGETS", "ROOM_NAMES", "ROOM_STYLE_TRIALS", "EXPERT_REQUIREMENTS", "maps", "ROOM_ATMOSPHERES", "ROOM_LANDMARKS", "CHAPTER_SURFACE_KINDS", "CHAPTER_SURFACE_FEEDBACK"]) {
-  if (new RegExp(`\\bconst\\s+${name}\\s*=`).test(runtimeSource)) {
+  if (new RegExp(`\\bconst\\s+${name}\\s*=`).test(runtimeSource.replace(roomDataSource, ""))) {
     fail(`public runtime must not duplicate room-data ownership for ${name}`);
   }
 }
-if (!runtimeSource.includes('import("./modules/systems/storage.mjs?v=')
-  || !storageSource.includes("export function finiteNonNegativeNumber(")
+if (!storageSource.includes("export function finiteNonNegativeNumber(")
   || !storageSource.includes("export function normalizeSettingsData(")
   || !storageSource.includes("export function readStoredJson(")
   || !storageSource.includes("export function createSaveArchiveData(")
@@ -604,12 +474,12 @@ if (!runtimeSource.includes('import("./modules/systems/storage.mjs?v=')
   fail("public runtime must consume the versioned storage foundation module");
 }
 for (const name of ["finiteNonNegativeNumber", "finiteNonNegativeInt", "strictBoolean"]) {
-  if (new RegExp(`\\bfunction\\s+${name}\\s*\\(`).test(runtimeSource)) {
+  if (new RegExp(`\\bfunction\\s+${name}\\s*\\(`).test(runtimeSource.replace(storageSource, ""))) {
     fail(`public runtime must not duplicate storage ownership for ${name}`);
   }
 }
 for (const delegation of [
-  "return readStoredJsonData(localStorage, key, fallback, normalize, markStorageIssue)",
+  "return readStoredJsonData(progressStore, key, fallback, normalize, markStorageIssue)",
   "return normalizeSettingsData(saved, defaults, {",
   "const archive = createSaveArchiveData({",
   "return createSaveBackupData({"
@@ -618,8 +488,7 @@ for (const delegation of [
     fail(`public runtime must delegate storage ownership through ${delegation}`);
   }
 }
-if (!runtimeSource.includes('import("./modules/systems/input.mjs?v=')
-  || !inputSource.includes("export function resolveGamepadState(")
+if (!inputSource.includes("export function resolveGamepadState(")
   || !inputSource.includes("export function effectiveBindingsData(")
   || !inputSource.includes("export function rebindActionData(")
   || !inputSource.includes("export function setInputBuffer(")
@@ -629,7 +498,8 @@ if (!runtimeSource.includes('import("./modules/systems/input.mjs?v=')
   fail("public runtime must consume the versioned input mapping module");
 }
 for (const delegation of [
-  "const resolved = resolveGamepadState(pads, {",
+  "const devices = createInputDevices(effectiveBindings)",
+  "devices.pollGamepad(navigator, settings.gamepadDeadzone, blocked)",
   "return effectiveBindingsData(settings, CONTROL_PRESETS)",
   "const rebound = rebindActionData(settings.customBindings",
   "tickInputBuffers(player, dt)",
@@ -642,8 +512,7 @@ for (const delegation of [
   }
 }
 
-if (!runtimeSource.includes('import("./modules/training/state.mjs?v=')
-  || !trainingSource.includes("export const TRAINING_TRANSITIONS = Object.freeze({")
+if (!trainingSource.includes("export const TRAINING_TRANSITIONS = Object.freeze({")
   || !trainingSource.includes("export function drillSucceededData(")
   || !trainingSource.includes("export function activeRouteContractDataFor(")
   || !trainingSource.includes("export function advanceRouteContractData(")
@@ -666,11 +535,11 @@ for (const delegation of [
   "clearTrainingTransitionState(trainingTransitionOptionsData(name, overrides))",
   "activeDrill = createDrillData(",
   "return drillSucceededData(drill, {",
-  "return activeRouteContractDataFor(activeRouteContract, ROUTE_CONTRACTS)",
+  "return activeRouteContractDataFor(practice.activeRouteContract, ROUTE_CONTRACTS)",
   "const advancement = advanceRouteContractData(",
   "return feelFixtureModeData(fixture)",
-  "roomFocus[roomIndex] = recordRoomFaultData(entry, normalized)",
-  "roomFocus[index] = recordDrillClearData(entry, clean, mode)",
+  "changeRoomFocus(game.roomIndex, entry => recordRoomFaultData(entry, normalized))",
+  "changeRoomFocus(index, entry => recordDrillClearData(entry, clean, mode))",
   "return roomMasteryScoreData({",
   "return roomReviewModeData({ entry, loss, pressure, grade })",
   "return practiceRoomRecommendationsData(maps.map(",
@@ -680,21 +549,20 @@ for (const delegation of [
   "return practiceRoomRecommendations().pace;",
   "return practiceRoomRecommendations().style;",
   "return practiceRoomRecommendations().expert;",
-  "return activeChallengeStateData(activeChallenge, challenge, {",
+  "return activeChallengeStateData(practice.activeChallenge, challenge, {",
   "const progress = challengeProgressData(challenge, {",
   "const reconciled = reconcileChallengeWinsData(",
   "const result = createRouteInterruptionResultData(",
   "lastRouteContractResult = createRouteCompletionResultData(contract)",
   "const result = createFeelCompletionResultData(",
-  "return feelFixturePresentationData("
+  "const card = feelFixturePresentationData("
 ]) {
   if (!runtimeSource.includes(delegation)) {
     fail(`public runtime must delegate training ownership through ${delegation}`);
   }
 }
 
-if (!runtimeSource.includes('import("./modules/ui/presentation.mjs?v=')
-  || !uiPresentationSource.includes("export function chapterCompletionData(")
+if (!uiPresentationSource.includes("export function chapterCompletionData(")
   || !uiPresentationSource.includes("export function chapterGrade(")
   || !uiPresentationSource.includes("export function chapterTransitionResultData(")
   || !uiPresentationSource.includes("export function chapterTransitionResultTextData(")
@@ -729,10 +597,10 @@ for (const delegation of [
   "return chapterTransitionResultData({",
   "return chapterTransitionResultTextModelData({",
   "return summitChapterResultTextModelData({",
-  "challengeProgressSummaryData(challengeBoardItems())",
+  "challengeProgressSummaryData(coach.challengeBoardItems())",
   "return feedbackDiagnosticsData({",
   "return feedbackTemplateTextData({",
-  "return gamepadStatusTextData(lastGamepadStatus)",
+  "return gamepadStatusTextData(devices.status)",
   "const result = roomSplitFeedbackData({",
   "return roomProgressSummaryData({",
   "return roomTrainingRecommendationData({",
@@ -749,26 +617,26 @@ for (const delegation of [
     fail(`public runtime must delegate UI presentation ownership through ${delegation}`);
   }
 }
-if (/\bfunction\s+chapterGrade\s*\(/.test(runtimeSource)) {
+if (/\bfunction\s+chapterGrade\s*\(/.test(runtimeSource.replace(uiPresentationSource, ""))) {
   fail("public runtime must not duplicate the UI-owned chapter grade rule");
 }
 for (const retiredHelper of ["feedbackTypeLabel", "saveArchiveSummary", "saveBackupSummary"]) {
-  if (new RegExp(`\\bfunction\\s+${retiredHelper}\\s*\\(`).test(runtimeSource)) {
+  if (new RegExp(`\\bfunction\\s+${retiredHelper}\\s*\\(`).test(runtimeSource.replace(uiPresentationSource, ""))) {
     fail(`public runtime must not duplicate UI-owned save summary helper ${retiredHelper}`);
   }
 }
 for (const retiredHelper of ["chapterSummary", "challengeSummary", "contractSummary"]) {
-  if (new RegExp(`\\bfunction\\s+${retiredHelper}\\s*\\(`).test(runtimeSource)) {
+  if (new RegExp(`\\bfunction\\s+${retiredHelper}\\s*\\(`).test(runtimeSource.replace(uiPresentationSource, ""))) {
     fail(`public runtime must not duplicate UI-owned practice summary helper ${retiredHelper}`);
   }
 }
 for (const retiredHelper of ["drillModeLabel", "contractModeLabel", "contractModeShort", "drillTargetText", "drillObjectiveForRoom", "drillBriefText", "routeSlotForMode", "routeSlotLabel", "routeSlotShort"]) {
-  if (new RegExp(`\\bfunction\\s+${retiredHelper}\\s*\\(`).test(runtimeSource)) {
+  if (new RegExp(`\\bfunction\\s+${retiredHelper}\\s*\\(`).test(runtimeSource.replace(uiPresentationSource, ""))) {
     fail(`public runtime must not duplicate UI-owned Drill/route label helper ${retiredHelper}`);
   }
 }
 for (const retiredHelper of ["roomMedalLabel", "roomCleanText", "roomDrillText", "roomDrillContractText", "roomPaceLabel", "roomTierLabel"]) {
-  if (new RegExp(`\\bfunction\\s+${retiredHelper}\\s*\\(`).test(runtimeSource)) {
+  if (new RegExp(`\\bfunction\\s+${retiredHelper}\\s*\\(`).test(runtimeSource.replace(uiPresentationSource, ""))) {
     fail(`public runtime must not duplicate UI-owned room summary helper ${retiredHelper}`);
   }
 }

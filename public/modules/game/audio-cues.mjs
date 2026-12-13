@@ -110,3 +110,29 @@ export function summitCueData() {
     ]
   };
 }
+
+export const SOUND_PRESETS = deepFreeze({
+  ui: [{ type: "sine", from: 520, to: 740, gain: 0.026, time: 0.08 }],
+  jump: [{ type: "triangle", from: 320, to: 520, gain: 0.04, time: 0.11 }],
+  wall: [{ type: "square", from: 220, to: 360, gain: 0.034, time: 0.1 }],
+  dash: [{ type: "sawtooth", from: 660, to: 280, gain: 0.034, time: 0.09 }],
+  spark: [{ type: "triangle", from: 520, to: 920, gain: 0.043, time: 0.14 }],
+  wallSpark: [{ type: "triangle", from: 420, to: 760, gain: 0.04, time: 0.13 }, { type: "sine", from: 260, to: 360, gain: 0.018, time: 0.12 }],
+  prismSpark: [{ type: "sawtooth", from: 720, to: 1180, gain: 0.038, time: 0.16 }, { type: "triangle", from: 360, to: 520, gain: 0.019, time: 0.15 }],
+  lightStep: [{ type: "sine", from: 523, to: 523, gain: 0.036, time: 0.14 },
+      { type: "sine", from: 784, to: 784, gain: 0.023, time: 0.22, delay: 0.07 }],
+  relay: [{ type: "sine", from: 640, to: 980, gain: 0.042, time: 0.13 }],
+  chain: [{ type: "triangle", from: 760, to: 1240, gain: 0.052, time: 0.16 }],
+  prism: [{ type: "sawtooth", from: 360, to: 860, gain: 0.045, time: 0.18 }],
+  refill: [{ type: "sine", from: 480, to: 720, gain: 0.034, time: 0.12 }],
+  spring: [{ type: "triangle", from: 260, to: 620, gain: 0.041, time: 0.13 }],
+  wind: [{ type: "sine", from: 210, to: 380, gain: 0.024, time: 0.19 }, { type: "triangle", from: 420, to: 560, gain: 0.012, time: 0.16 }],
+  checkpoint: [{ type: "sine", from: 460, to: 760, gain: 0.032, time: 0.15 }, { type: "triangle", from: 690, to: 920, gain: 0.014, time: 0.13 }],
+  echo: [{ type: "sine", from: 300, to: 420, gain: 0.03, time: 0.16 }],
+  recall: [{ type: "triangle", from: 760, to: 320, gain: 0.04, time: 0.18 }],
+  crack: [{ type: "square", from: 460, to: 190, gain: 0.021, time: 0.07 }, { type: "triangle", from: 720, to: 310, gain: 0.012, time: 0.09 }],
+  crumble: [{ type: "sawtooth", from: 180, to: 90, gain: 0.035, time: 0.16 }],
+  land: [{ type: "triangle", from: 120, to: 90, gain: 0.022, time: 0.08 }],
+  death: [{ type: "sawtooth", from: 240, to: 80, gain: 0.048, time: 0.18 }],
+  clear: [{ type: "sine", from: 520, to: 880, gain: 0.038, time: 0.15 }, { type: "triangle", from: 780, to: 1120, gain: 0.026, time: 0.18 }]
+});

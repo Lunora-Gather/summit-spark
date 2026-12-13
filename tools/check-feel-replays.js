@@ -1,54 +1,13 @@
 #!/usr/bin/env node
 "use strict";
 
-const fs = require("fs");
-const path = require("path");
-
-const root = path.resolve(__dirname, "..");
-const source = fs.readFileSync(path.join(root, "public", "summit-spark.js"), "utf8");
+const tuning = require("../public/modules/runtime/tuning.mjs");
 const errors = [];
 
-function extractArray(name) {
-  const needle = "const " + name + " = ";
-  const start = source.indexOf(needle);
-  if (start === -1) throw new Error("Missing " + name);
-  const arrayStart = source.indexOf("[", start);
-  if (arrayStart === -1) throw new Error("Missing array for " + name);
-  let depth = 0;
-  let inString = false;
-  let quote = "";
-  let escaped = false;
-  for (let i = arrayStart; i < source.length; i += 1) {
-    const ch = source[i];
-    if (inString) {
-      if (escaped) escaped = false;
-      else if (ch === "\\") escaped = true;
-      else if (ch === quote) inString = false;
-      continue;
-    }
-    if (ch === "\"" || ch === "'" || ch === "`") {
-      inString = true;
-      quote = ch;
-      continue;
-    }
-    if (ch === "[") depth += 1;
-    if (ch === "]") {
-      depth -= 1;
-      if (depth === 0) {
-        return Function("\"use strict\"; return (" + source.slice(arrayStart, i + 1) + ");")();
-      }
-    }
-  }
-  throw new Error("Unclosed array for " + name);
-}
+const { FEEL_REPLAY_FIXTURES: fixtures, ROUTE_CONTRACTS: routeContracts } = require("../public/modules/game/room-data.mjs");
+const { SOUND_PRESETS } = require("../public/modules/game/audio-cues.mjs");
+const { matchesFeelAction } = require("../public/modules/training/state.mjs");
 
-function numberConst(name) {
-  const match = source.match(new RegExp("const " + name + " = ([0-9.]+);"));
-  return match ? Number(match[1]) : NaN;
-}
-
-const fixtures = extractArray("FEEL_REPLAY_FIXTURES");
-const routeContracts = extractArray("ROUTE_CONTRACTS");
 const requiredIds = ["jump-buffer", "coyote-jump", "wall-grace", "aim-memory-dash", "spark-hop", "wall-spark", "prism-spark"];
 const allowedExpected = new Set(["jump", "wall", "dash", "spark", "wallSpark", "prismSpark"]);
 const requiredWindows = {
@@ -64,7 +23,7 @@ for (const id of requiredIds) {
 }
 
 for (const [name, [min, max]] of Object.entries(requiredWindows)) {
-  const value = numberConst(name);
+  const value = tuning[name];
   if (!Number.isFinite(value)) errors.push("missing feel constant " + name);
   else if (value < min || value > max) errors.push(name + " should stay within " + min + "-" + max + ", found " + value);
 }
@@ -80,27 +39,21 @@ fixtures.forEach((fixture) => {
   if (!(Number(fixture.maxDelay) > 0)) errors.push("feel fixture " + fixture.id + " needs maxDelay");
   if (!Array.isArray(fixture.expected) || fixture.expected.length === 0) errors.push("feel fixture " + fixture.id + " needs expected actions");
   for (const action of Array.isArray(fixture.expected) ? fixture.expected : []) {
+    const matches = (delay) => matchesFeelAction(fixture, fixture.window, action, delay);
+    if (!matches(fixture.maxDelay) || matches(fixture.maxDelay + 0.001) || matches(-0.001)
+      || matchesFeelAction(fixture, fixture.window, "wrong", 0)) {
+      errors.push("feel action deadline failed for " + fixture.id);
+    }
     if (!allowedExpected.has(action)) errors.push("feel fixture " + fixture.id + " has unknown expected action " + action);
   }
 });
 
-if (!source.includes("WALL_SPARK_X_MULT")) errors.push("Wall Spark tuning constant is missing");
-if (!source.includes("PRISM_SPARK_MULT")) errors.push("Prism Spark tuning constant is missing");
-if (!source.includes("player.sparkHopVariant")) errors.push("Spark variant state is missing");
-if (!source.includes("playSound")) errors.push("audio feedback helper is missing");
-if (!source.includes("SOUND_PRESETS")) errors.push("sound presets are missing");
-if (!source.includes("playAudioTestPattern")) errors.push("audio test pattern is missing");
-if (!source.includes("updateFeelLab")) errors.push("feel lab UI helper is missing");
-if (!source.includes("startFeelFixture")) errors.push("feel fixture launch helper is missing");
-if (!source.includes("activeFeelFixture")) errors.push("active feel fixture state is missing");
-if (!source.includes("lastFeelFixtureResult")) errors.push("feel fixture result state is missing");
-if (!source.includes("completeActiveFeelFixture")) errors.push("feel fixture completion helper is missing");
-if (!source.includes("cancelActiveFeelFixture")) errors.push("feel fixture interruption helper is missing");
-if (!source.includes("routeContractSummaryText")) errors.push("route contracts should feed practice review text");
-if (!source.includes("resumeRouteContract")) errors.push("route contracts should support resuming interrupted routes");
-if (!source.includes("routeContractGeneration")) errors.push("route contract auto-advance should use a generation guard");
-if (!source.includes("routeContractMatchesDrill")) errors.push("route contract retries should validate matching drill state");
-if (!source.includes("feelFixtureMatchesDrill")) errors.push("feel fixture retries should validate matching drill state");
+for (const name of ["WALL_SPARK_X_MULT", "PRISM_SPARK_MULT"]) {
+  if (!(tuning[name] > 1)) errors.push(name + " must boost the basic Spark hop");
+}
+for (const action of new Set(fixtures.flatMap(fixture => fixture.expected))) {
+  if (!SOUND_PRESETS[action]?.length) errors.push("missing action sound for " + action);
+}
 
 if (routeContracts.length < 3) errors.push("route contracts should include at least three training routes");
 routeContracts.forEach((contract) => {

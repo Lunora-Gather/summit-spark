@@ -105,16 +105,16 @@ export const ROOM_GUIDES = [
   ];
 
 export const ROOM_PURPOSES = [
-    "信任跳跃弧线和安全落点",
-    "用双光继建立速度与恢复的完整句子",
-    "用错位双弹簧完成山门终考",
-    "读清危险线并串联光继，最后用冲刺破门",
-    "用中棱折返，再在后段相位节拍中选择稳过或取微光",
-    "用六枚光继、三级弹簧、破门与相位台完成旧峰终考",
-    "脆冰上果断离开，并在后半程微光支线与晶核轨迹间作选择",
-    "用棱镜穿越脆冰，再组合破门、相位与晶核完成风峡终考",
-    "掌握回声锚点，在稳定中层与后段长脆冰之间控制风险",
-    "用回声保底，让弹簧开场、营灯重整与末段综合机关形成终章三拍"
+    "跳过第一道山隙，在对岸落稳。",
+    "冲过第一枚光继，在桥面落稳后再接第二枚。",
+    "踩弹簧向右上方跳，接住第二级弹簧。",
+    "穿过光继后留一次冲刺，撞开金门。",
+    "从中棱折返，点亮左侧光继，再借光阶上行。",
+    "借六枚光继与三级弹簧前进，破门后跳上相位台。",
+    "踏上脆冰就起跳，顺风越过晶核的移动路线。",
+    "冲过棱镜和脆冰，在实岩上看准晶核的空档。",
+    "点亮回声锚点，在中层站稳后越过长冰面。",
+    "先点亮回声，再借弹簧上行。过营灯后冲向山顶青环。"
   ];
 
 export const ROOM_ROUTE_LINES = [
@@ -123,7 +123,7 @@ export const ROOM_ROUTE_LINES = [
     ["安全线：看准错位双弹簧再分段上升", "进阶线：第一弹簧后短跳切向第二级", "高手线：用 Spark 省掉低位等待"],
     ["安全线：光继分段，破门前留一次冲刺", "进阶线：连锁后直接冲破金纹门", "高手线：带连锁下探微光，再不停顿破门"],
     ["安全线：中棱折返，等相位台亮起再落", "进阶线：光继后踩准两组相位台并保持高度", "高手线：Wall Spark 直切，跳过等待并上探微光"],
-    ["安全线：入口弹簧接光阶；六枚光继与三级弹簧可分段探索", "进阶线：破门后借相位台续上弹簧", "高手线：微光、六光继、三级弹簧连成一句"],
+    ["安全线：入口弹簧接光阶；六枚光继与三级弹簧可分段探索", "进阶线：破门后借相位台续上弹簧", "高手线：连续穿过六枚光继，借三级弹簧收齐微光"],
     ["安全线：脆冰只借一步，先看晶核轨迹", "进阶线：用风越过晶核移动线", "高手线：风中取微光后贴轨穿过晶核"],
     ["安全线：棱镜、破门分段过，沿脆冰到实岩停脚", "进阶线：过载破门后穿晶核进风", "高手线：Prism Spark 串脆冰并跳过相位等待"],
     ["安全线：点亮回声，落稳中层再分段越过长冰", "进阶线：风接棱镜，踩相位台穿过晶核空档", "高手线：下探微光，召回后贴长冰与晶核轨迹重接"],
@@ -423,6 +423,36 @@ export const ROOM_LANDMARKS = [
   { kind: "summit-mark", x: 0.7, y: 0.4, scale: 1.02 }
 ];
 
+export const ROUTE_CONTRACTS = [
+  {
+    id: "stable",
+    label: "稳定航线",
+    goal: "先补无失误，再处理地形压力",
+    steps: [{ index: 1, mode: "clean" }, { index: 4, mode: "clean" }, { index: 6, mode: "style" }]
+  },
+  {
+    id: "tempo",
+    label: "节奏航线",
+    goal: "弹簧、光继和棱镜连成速度句子",
+    steps: [{ index: 2, mode: "pace" }, { index: 5, mode: "pace" }, { index: 7, mode: "style" }]
+  },
+  {
+    id: "summit",
+    label: "高手航线",
+    goal: "把类型动作推进到终盘 Expert",
+    steps: [{ index: 3, mode: "style" }, { index: 8, mode: "expert" }, { index: 9, mode: "expert" }]
+  }
+];
+export const FEEL_REPLAY_FIXTURES = [
+  { id: "jump-buffer", label: "落地预跳", room: 1, window: "JUMP_BUFFER_TIME", maxDelay: 0.095, expected: ["jump"], note: "落地前按跳，着地后立即起跳" },
+  { id: "coyote-jump", label: "离地起跳", room: 1, window: "COYOTE_TIME", maxDelay: 0.085, expected: ["jump"], note: "走出平台边缘后立刻按跳" },
+  { id: "wall-grace", label: "离墙反跳", room: 4, window: "WALL_COYOTE_TIME", maxDelay: 0.082, expected: ["wall"], note: "离开墙面后立刻按跳" },
+  { id: "aim-memory-dash", label: "冲刺方向记忆", room: 2, window: "DASH_AIM_MEMORY", maxDelay: 0.07, expected: ["dash"], note: "松开方向键后立即冲刺" },
+  { id: "spark-hop", label: "冲刺续跃", room: 1, window: "SPARK_HOP_WINDOW", maxDelay: 0.09, expected: ["spark"], note: "空中冲刺结束时立即按跳" },
+  { id: "wall-spark", label: "贴墙续跃", room: 5, window: "SPARK_HOP_WINDOW", maxDelay: 0.085, expected: ["wallSpark"], note: "贴墙冲刺结束后按跳折返" },
+  { id: "prism-spark", label: "过载续跃", room: 8, window: "SPARK_HOP_WINDOW", maxDelay: 0.085, expected: ["prismSpark"], note: "穿过棱镜，冲刺结束后按跳" }
+];
+
 function deepFreeze(value) {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
   Object.values(value).forEach(deepFreeze);
@@ -451,5 +481,7 @@ function deepFreeze(value) {
   MECHANIC_FIRST_TOUCH_CUES,
   maps,
   ROOM_ATMOSPHERES,
-  ROOM_LANDMARKS
+  ROOM_LANDMARKS,
+  ROUTE_CONTRACTS,
+  FEEL_REPLAY_FIXTURES
 ].forEach(deepFreeze);

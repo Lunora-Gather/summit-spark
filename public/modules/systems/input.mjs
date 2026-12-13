@@ -74,14 +74,6 @@ export function releaseInput(held, value) {
   return wasHeld;
 }
 
-export function inputHeldAny(held, values) {
-  return Array.from(values || []).some((value) => held.has(value));
-}
-
-export function inputPressedAny(pressed, values) {
-  return Array.from(values || []).some((value) => pressed.has(value));
-}
-
 export function transitionDigitalInput(input, pressed, action, value) {
   const wasHeld = Boolean(input[action]);
   const isHeld = Boolean(value);
@@ -250,4 +242,81 @@ export function shouldBlockKeyData(code, {
 export function isStartCodeData(code, bindings) {
   return code === "Enter"
     || ["jump", "dash", "grab"].some((action) => bindings?.[action] === code);
+}
+
+// Keep physical holds separate from single-step actions. Opening a sheet clears
+// gameplay edges, but a held controller button is still the same press.
+export function createInputDevices(bindings) {
+  const keys = new Set();
+  const pressed = new Set();
+  const touch = {};
+  const touchPressed = new Set();
+  const slideAim = { left: 0, right: 0 };
+  const gamepadHeld = new Set();
+  const gamepadPressed = new Set();
+  const gamepad = {};
+  let status = resolveGamepadState([], { supported: false, deadzone: 0 }).status;
+  let waitForNeutral = false;
+
+  function held(action) {
+    return keys.has(bindings()[action]) || Boolean(touch[action] || gamepad[action]);
+  }
+
+  function movement(grab) {
+    return resolveMovementInput({
+      left: held("left"), right: held("right"),
+      up: held("up") || slideAim.left < 0 || slideAim.right < 0,
+      down: held("down") || slideAim.left > 0 || slideAim.right > 0,
+      grab
+    });
+  }
+
+  function pollGamepad(navigator, deadzone, blocked) {
+    const supported = typeof navigator.getGamepads === "function";
+    let pads;
+    try {
+      pads = supported ? navigator.getGamepads() : [];
+    } catch {
+      // Missing data is not a button release. Stop movement while preserving
+      // the previous sample for edge detection when polling recovers.
+      releaseInputState({ digitalStates: [gamepad] });
+      return null;
+    }
+    const resolved = resolveGamepadState(pads, { supported, deadzone });
+    status = resolved.status;
+    if (blocked || waitForNeutral) {
+      waitForNeutral = status.activeActions.length > 0;
+      releaseInputState({ digitalStates: [gamepad], pressedSets: [gamepadPressed] });
+      if (!waitForNeutral) gamepadHeld.clear();
+      return null;
+    }
+    const active = status.activeActions.some(action => !gamepad[action]);
+    const releasedJump = status.connected && gamepad.jump && !resolved.input.jump;
+    Object.assign(gamepad, resolved.input);
+    const actions = syncInputHeld(gamepadHeld, gamepadPressed, resolved.heldActions);
+    return { active, releasedJump, actions };
+  }
+
+  return {
+    held, movement, pollGamepad,
+    get status() { return status; },
+    keyHeld: code => keys.has(code),
+    keyDown: code => pressInput(keys, pressed, code),
+    keyUp: code => releaseInput(keys, code),
+    setTouch: (action, value) => transitionDigitalInput(touch, touchPressed, action, value),
+    setAim(direction, value) { slideAim[direction] = value; },
+    padPressed: action => gamepadPressed.has(action),
+    devicePressed: action => touchPressed.has(action) || gamepadPressed.has(action),
+    justPressed: action => pressed.has(bindings()[action]) || touchPressed.has(action) || gamepadPressed.has(action),
+    clearEdges() { clearInputEdges(pressed, touchPressed, gamepadPressed); },
+    release({ suspend = false } = {}) {
+      if (suspend) waitForNeutral = true;
+      releaseInputState({
+        heldSets: [keys],
+        pressedSets: [pressed, touchPressed, gamepadPressed],
+        digitalStates: [touch, gamepad]
+      });
+      slideAim.left = slideAim.right = 0;
+    }
+  };
 }

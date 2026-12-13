@@ -316,6 +316,64 @@ canvas:focus {
   line-height: 1.35;
 }
 .pause-retries .mini-button[hidden] { display: none; }
+.stage .pause-retries #leaveRun {
+  background: transparent;
+  color: #3d5f67;
+  border: 1px solid #bdcdca;
+  box-shadow: none;
+}
+.stage .pause-retries .mini-button:active,
+.stage .pause-retries #leaveRun:active { background: #ccdfd7; }
+
+.stage .settings-panel:has(.leave-prompt:not([hidden])) .settings-body { display: none; }
+.leave-prompt {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px;
+  color: #23424c;
+}
+.leave-prompt strong { font-size: 16px; }
+.leave-prompt p {
+  margin: 8px 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #445e63;
+}
+.leave-prompt > div { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; }
+.leave-prompt button {
+  min-height: 44px;
+  border-radius: 9px;
+  border: 1px solid #b8c9c5;
+  background: #f6faf8;
+  color: #274955;
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.leave-prompt #confirmLeave { color: #fff; border-color: #365961; background: #365961; }
+.leave-prompt button:active { filter: brightness(0.9); }
+@media (max-width: 360px) {
+  .settings-panel .pause-retries .mini-button { font-size: 13px; padding-inline: 5px; }
+}
+
+#assistNote {
+  margin: 0 0 10px;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid #8aaea3;
+  color: #465f65;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+#assistNote.record-warning { border-color: #a98132; color: #6e5120; }
+.stage .settings-panel .settings-group > summary .setting-preview {
+  color: #45656c;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.stage .settings-panel .settings-group[open] > summary .setting-preview { display: none; }
 
 .game-tip {
   --tip-progress: 100%;
@@ -1161,46 +1219,21 @@ canvas:focus {
 }
 
 .feel-card strong {
-  color: #f8fbff;
-  font-size: 11px;
-  line-height: 1.2;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.feel-card em,
+.feel-card small {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 500;
 }
 
 .feel-card em {
-  margin-top: 3px;
-  color: rgba(255, 240, 160, 0.78);
-  font-size: 9.5px;
   font-style: normal;
-  font-weight: 900;
-  line-height: 1.2;
-}
-
-.feel-card small {
-  margin-top: 4px;
-  color: rgba(183, 201, 216, 0.72);
-  font-size: 9.5px;
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-.feel-card i {
-  position: absolute;
-  right: 10px;
-  bottom: 7px;
-  left: 10px;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.feel-card i::after {
-  display: block;
-  width: var(--feel-progress, 0%);
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, rgba(255, 240, 160, 0.92), rgba(118, 215, 255, 0.92));
-  content: "";
+  font-weight: 600;
 }
 
 .settings-head strong,
@@ -1218,9 +1251,34 @@ canvas:focus {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.control-row-room {
-  border-top: 0;
+.room-picker {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 6px;
+  padding-block: 8px 2px;
 }
+
+.room-picker button,
+.room-picker select {
+  min-width: 0;
+  height: 44px;
+  width: 100%;
+  margin: 0;
+  border: 1px solid #bbceca;
+  border-radius: 10px;
+  background: #fbfcf9;
+  color: #264b55;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.room-picker select { padding-inline: 10px; text-overflow: ellipsis; }
+.room-picker button { display: grid; place-items: center; }
+.room-picker button:disabled { opacity: 0.44; cursor: default; }
+.room-picker button:enabled:hover { background: #daebe5; }
+.room-picker button:enabled:active { background: #365961; color: white; }
 
 .room-brief {
   margin-top: 8px;
@@ -2228,10 +2286,35 @@ canvas:focus {
   border-radius: 8px;
 }
 
-.finish-sheet > #restartButton {
-  width: min(176px, 100%);
-  justify-self: end;
+.finish-actions {
+  display: grid;
+  grid-template-columns: minmax(106px, 144px) minmax(120px, 176px);
+  justify-content: end;
+  gap: 10px;
+}
+
+.finish-actions > #restartButton {
+  width: 100%;
   margin-top: 0;
+}
+
+#finishMenu {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #75898e;
+  background: #304653;
+  color: #eef5f0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#finishMenu:hover { background: #405d68; }
+.finish-sheet :is(button, summary):focus-visible {
+  outline: 2px solid #ffdc8b;
+  outline-offset: -3px;
 }
 
 .review-card.primary {
@@ -2701,15 +2784,6 @@ canvas:focus {
   .feel-lab {
     grid-template-columns: 1fr;
     gap: 5px;
-  }
-
-  .feel-card strong {
-    font-size: 10.5px;
-  }
-
-  .feel-card em,
-  .feel-card small {
-    font-size: 9px;
   }
 
   .plan-step {
@@ -3663,9 +3737,9 @@ output {
     width: 100%;
   }
 
-  .finish-sheet > #restartButton {
-    width: min(200px, 100%);
-    justify-self: stretch;
+  .finish-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 8px;
   }
 }
 
@@ -4444,8 +4518,7 @@ body {
 }
 
 .room-brief-head em,
-.room-brief-stats,
-.room-brief-focus small {
+.room-brief-stats {
   color: rgba(38, 55, 68, 0.64);
   font-style: normal;
   font-weight: 560;
@@ -4456,18 +4529,6 @@ body {
   gap: 3px;
   padding-top: 8px;
   border-top: 1px solid rgba(57, 84, 94, 0.1);
-}
-
-.room-brief-stats small,
-.room-brief-focus small {
-  font-size: 10.5px;
-  line-height: 1.35;
-}
-
-.room-brief-focus b {
-  color: #80622d;
-  font-size: 10px;
-  letter-spacing: 0.08em;
 }
 
 .room-brief-focus em {
@@ -4564,12 +4625,9 @@ body {
   }
 
   .portrait-brief small {
-    overflow: hidden;
-    color: rgba(48, 69, 80, 0.68);
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.35;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .stage.settings-open ~ .portrait-brief {
@@ -4849,10 +4907,12 @@ body {
 /* P96: very short portrait screens move the room brief into the true upper
    safe field and tighten its three-line rhythm before the stage HUD rises.
    Normal portrait phones keep the more relaxed P87 spacing. */
-@media (max-width: 760px) and (max-height: 520px) and (orientation: portrait) {
+@media (max-width: 760px) and (max-height: 620px) and (orientation: portrait) {
   .portrait-brief {
     top: max(clamp(28px, calc(50dvh - 192px), 68px), calc(env(safe-area-inset-top, 0px) + 10px));
-    gap: 1px;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 2px 5px;
     padding: 6px 12px 7px;
   }
 
@@ -4867,8 +4927,8 @@ body {
   }
 
   .portrait-brief small {
-    font-size: 10px;
-    line-height: 1.2;
+    grid-column: 1 / -1;
+    line-height: 1.25;
   }
 }
 
@@ -5313,8 +5373,7 @@ body {
 }
 
 .settings-panel .room-brief-head em,
-.settings-panel .room-brief-stats,
-.settings-panel .room-brief-focus small {
+.settings-panel .room-brief-stats {
   color: rgba(205, 220, 216, 0.62);
 }
 
@@ -5456,14 +5515,12 @@ body {
 
 .settings-panel .chapter-meter,
 .settings-panel .plan-meter,
-.settings-panel .feel-card i,
 .settings-panel .ledger-meter {
   background: rgba(156, 190, 200, 0.1);
 }
 
 .settings-panel .chapter-meter::after,
 .settings-panel .plan-meter::after,
-.settings-panel .feel-card i::after,
 .settings-panel .ledger-meter::after {
   background: linear-gradient(90deg, #6e9dac, #add0d8);
 }
@@ -6060,8 +6117,6 @@ textarea {
 
 .settings-panel .room-brief-head em,
 .settings-panel .room-brief-stats,
-.settings-panel .room-brief-stats em,
-.settings-panel .room-brief-focus small,
 .settings-panel .profile-grid em,
 .settings-panel .ledger-head em,
 .settings-panel .ledger-main em,
@@ -6081,10 +6136,6 @@ textarea {
 .settings-panel .challenge-card em,
 .settings-panel .challenge-card small {
   color: #71838b;
-}
-
-.settings-panel .room-brief-focus b {
-  color: #347783;
 }
 
 .settings-panel .room-route {
@@ -7072,8 +7123,6 @@ textarea,
 .account-user-head span:not(.account-avatar),
 .settings-panel .room-brief-head em,
 .settings-panel .room-brief-stats,
-.settings-panel .room-brief-stats em,
-.settings-panel .room-brief-focus small,
 .settings-panel .profile-grid em,
 .settings-panel .ledger-head em,
 .settings-panel .ledger-main em,
@@ -7506,10 +7555,36 @@ textarea,
   user-select: none;
 }
 
-.stage .hud-actions .icon-button:hover {
-  background: rgba(233, 210, 137, 0.13);
-  color: #fff1c7;
-  transform: translateY(-1px);
+@media (min-width: 1060px) and (min-height: 610px) and (pointer: fine) {
+  .stage .hud-actions .icon-button {
+    display: flex;
+    width: auto;
+    align-items: center;
+    gap: 5px;
+    padding-inline: 11px;
+    color: #f4f8f5;
+    background: rgba(29, 53, 63, 0.84);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .stage .hud-actions .practice-icon::after { content: "练习"; }
+  .stage .hud-actions #settingsButton::after { content: "暂停"; }
+}
+@media (hover: hover) {
+  .stage .hud-actions .icon-button:hover {
+    background: #345965;
+    color: #fff1c7;
+  }
+}
+.stage .hud-actions .icon-button:focus-visible {
+  outline: 2px solid #ffe09a;
+  outline-offset: 2px;
+  color: white;
+  background: #183b49;
+}
+.stage .hud-actions .icon-button:active {
+  color: #ffedb0;
+  background: #234552;
 }
 
 .stage .start-panel {
@@ -7590,6 +7665,28 @@ textarea,
 .stage .settings-panel.mode-practice {
   width: min(620px, calc(100% - 32px));
 }
+@media (max-height: 420px) and (orientation: landscape) {
+  .stage .settings-panel.mode-practice .room-picker {
+    padding-block: 4px 0;
+  }
+  .stage .mode-practice .settings-group-room[open] > summary {
+    min-height: 44px;
+    padding-block: 6px;
+  }
+  .stage .mode-practice .settings-group-room .room-brief {
+    padding-block: 8px;
+  }
+}
+.stage .mode-practice #panelTitle { font-size: 19px; font-weight: 650; }
+.stage .mode-practice .settings-group > summary > span:first-child {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.stage .mode-practice .settings-group summary small { font-size: 12px; font-weight: 500; }
+.stage .mode-practice .settings-group button:enabled:active { filter: brightness(0.91); }
+.stage .mode-practice .settings-group > summary:active { background-color: #d4e5df; }
 
 .stage .settings-head {
   min-height: 58px;
@@ -7841,22 +7938,21 @@ textarea,
 .room-terrain #terrainMechanics canvas { width: 14px; height: 14px; }
 
 .stage .room-brief-head strong {
-  font-size: 14.5px;
-  font-weight: 750;
+  color: #755b27;
+  font-size: 13px;
+  font-weight: 650;
 }
+.stage .settings-panel .room-brief-focus { padding: 0; border: 0; }
+.stage .settings-panel .room-history .room-brief-stats { gap: 6px; line-height: 1.55; }
+.stage .room-brief-head em { font-variant-numeric: tabular-nums; }
 
 .stage .room-brief-head em,
-.stage .room-brief-stats,
-.stage .room-brief-focus small {
-  font-size: 12px;
-}
-
-.stage .room-brief-focus b {
-  color: #755b27;
+.stage .room-brief-stats {
   font-size: 12px;
 }
 
 .stage .room-brief-focus em {
+  text-wrap: balance;
   color: #304a54;
   font-size: 15px;
   font-weight: 680;
@@ -7880,6 +7976,7 @@ textarea,
 }
 
 .stage .room-route em {
+  text-wrap: balance;
   font-size: 13px;
   line-height: 1.45;
 }
@@ -7889,7 +7986,7 @@ textarea,
 }
 
 .stage .settings-panel .variant-button {
-  min-height: 40px;
+  min-height: 44px;
   border-radius: 9px;
   color: #405b63;
   font-size: 11.5px;
@@ -7984,7 +8081,7 @@ textarea,
   line-height: 1.5;
 }
 .stage .finish-sheet .review-button,
-.stage .finish-sheet > #restartButton { min-height: 44px; }
+.stage .finish-actions > #restartButton { min-height: 44px; }
 .stage .finish-lumen-return {
   grid-column: 1 / -1;
   justify-self: start;
@@ -8050,7 +8147,7 @@ textarea,
 @media (min-width: 540px) and (max-height: 380px) and (orientation: landscape) {
   .finish-sheet:not(:has(.review-more[open])) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .finish-sheet:not(:has(.review-more[open])) .finish-top { grid-column: 1 / -1; }
-  .finish-sheet:not(:has(.review-more[open])) > #restartButton { width: 114px; }
+  .finish-sheet:not(:has(.review-more[open])) .finish-actions { grid-template-columns: 94px 114px; gap: 6px; }
 }
 @media (max-width: 360px) {
   .stage .finish-stats { grid-template-columns: 1.25fr .74fr .78fr 1fr; }
@@ -8140,7 +8237,7 @@ textarea,
     min-height: 38px;
   }
 
-  .stage .finish-sheet > #restartButton {
+  .stage .finish-actions > #restartButton {
     min-height: 42px;
   }
 }
@@ -8278,7 +8375,8 @@ textarea,
       49px + env(safe-area-inset-bottom, 0px)
       + var(--portrait-touch-size) + var(--portrait-touch-size)
     );
-    --portrait-brief-space: 96px;
+    /* Allow a two-line room title and a wrapped action cue above the stage. */
+    --portrait-brief-space: 132px;
     --portrait-brief-gap: 14px;
     --portrait-stage-height: min(
       85vw,
@@ -8330,6 +8428,8 @@ textarea,
     padding-right: 106px;
   }
 
+  .stage.run-started.settings-open .hud { visibility: hidden; }
+
   .stage.run-started:not(.settings-open) .hud-actions {
     position: fixed;
     z-index: 4;
@@ -8374,8 +8474,8 @@ textarea,
   #portraitGuideDock:has(.opening-guide:not([hidden])) {
     position: fixed;
     left: 50%;
-    z-index: 3;
-    width: min(420px, calc(100% - 24px));
+    z-index: 1;
+    width: min(356px, calc(100% - 32px));
     transform: translate(-50%, calc(-1 * var(--portrait-lift, 0px)));
     pointer-events: none;
   }
@@ -8383,7 +8483,13 @@ textarea,
     position: static;
     width: 100%;
     max-width: none;
+    padding: 6px 106px 6px 14px;
     transform: none;
+    text-align: left;
+  }
+  #portraitGuideDock #openingGuideControls {
+    justify-content: flex-start;
+    margin: 0;
   }
   #portraitGuideDock:has(.opening-guide:not([hidden])) ~ .portrait-brief {
     visibility: hidden;
@@ -8447,9 +8553,9 @@ textarea,
   }
 }
 
-@media (max-width: 760px) and (max-height: 520px) and (orientation: portrait) {
+@media (max-width: 760px) and (max-height: 620px) and (orientation: portrait) {
   .shell {
-    --portrait-brief-space: 72px;
+    --portrait-brief-space: 92px;
     --portrait-brief-gap: 8px;
   }
 }
@@ -8594,12 +8700,22 @@ textarea,
   box-shadow: 0 1px 1px rgba(15, 33, 43, 0.23) inset;
 }
 .stage .launch-surface .entry-option {
+  position: relative;
   display: grid;
   width: 100%;
   min-height: 72px;
   padding: 13px 16px;
   text-align: center;
 }
+.stage .launch-surface .entry-option .entry-symbol {
+  position: absolute;
+  top: 50%;
+  left: 22px;
+  transform: translateY(-50%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
 .stage .entry-option > span {
   display: grid;
   min-width: 0;
@@ -8620,6 +8736,9 @@ textarea,
   border-color: #bed0c3;
   background: #cdded0;
   color: #344e3e;
+}
+@media (max-width: 358px), (max-height: 450px) and (orientation: landscape) {
+  .stage .entry-symbol { display: none; }
 }
 .stage .launch-surface button[class]:focus-visible {
   outline: 2px solid #334e5c;
@@ -8818,6 +8937,26 @@ textarea,
   font-weight: 600;
 }
 .stage .settings-panel.account-focused .account-field { gap: 7px; }
+.password-editor { position: relative; min-width: 0; }
+.stage .settings-panel .password-editor #accountPassword { padding-right: 50px; }
+#showPassword {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 1px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #385f67;
+  cursor: pointer;
+}
+#showPassword[aria-pressed="false"] .eye-slash { display: none; }
+#showPassword[aria-pressed="true"] { background: #d5e6e0; }
 .stage .settings-panel.account-focused #accountRecovery {
   justify-self: end;
   min-height: 44px;
@@ -8826,6 +8965,7 @@ textarea,
   font-size: 12px;
 }
 .stage .settings-panel.account-focused .account-field > span,
+.stage .settings-panel.account-focused #accountPasswordLabel,
 .stage .settings-panel.account-focused .password-reset > span {
   color: #405962;
   font-size: 12px;
@@ -8983,8 +9123,46 @@ textarea,
   }
 }
 
-/* P279: complete touch parity without turning the playfield into another HUD.
-   Retry commands stay small and centered between the two primary thumb zones. */
+/* Keep the button active for buffered dashes, even at zero charges. */
+.touch-actions :is([data-charges], [data-touch="grab"][aria-pressed]) { position: relative; }
+.touch-actions [data-charges]::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  width: 12px;
+  height: 3px;
+  transform: translateX(-50%);
+  background: currentColor;
+  border-radius: 2px;
+}
+.touch-actions [data-charges="0"]::after {
+  height: 2px;
+  opacity: 0.5;
+  background: repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 4px);
+}
+.touch-actions [data-charges="2"]::after {
+  width: 21px;
+  background: linear-gradient(to right, currentColor 0 43%, transparent 43% 57%, currentColor 57%);
+}
+.shell .touch .touch-actions [data-touch="grab"][aria-pressed="true"] {
+  background: #286052;
+  color: #f5ffed;
+  box-shadow: inset 0 0 0 2px #bfefcc;
+}
+.touch-actions [data-touch="grab"][aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  right: 11%;
+  top: 11%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #bfefcc;
+  pointer-events: none;
+}
+
 .touch-directions { order: 1; }
 .touch-system {
   order: 2;
@@ -9053,7 +9231,13 @@ textarea,
     color: #313f41;
   }
   .touch button:is(:active, .active) {
+    background: #254b5a;
+    color: #fff0c0;
     box-shadow: inset 0 0 0 2px currentColor;
+  }
+  .touch [data-touch="dash"]:is(:active, .active) {
+    background: #fff1bc;
+    color: #4c4332;
   }
 }
 

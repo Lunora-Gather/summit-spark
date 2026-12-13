@@ -15,18 +15,21 @@ export function strictBoolean(value, fallback = false) {
 }
 
 export function readStoredJson(storage, key, fallback, normalize, onIssue = () => {}) {
+  let text;
+  try {
+    text = storage.getItem(key);
+  } catch {
+    onIssue("本地存档不可读");
+    return normalize(fallback);
+  }
   let parsed = fallback;
   let repaired = false;
-  try {
-    parsed = JSON.parse(storage.getItem(key) || JSON.stringify(fallback));
-  } catch {
-    onIssue("本地存档已修复");
-    repaired = true;
-    parsed = fallback;
+  if (text !== null) {
     try {
-      storage.removeItem(key);
+      parsed = JSON.parse(text);
     } catch {
-      // Storage repair is best-effort.
+      onIssue("本地存档已修复");
+      repaired = true;
     }
   }
   const normalized = normalize(parsed);
@@ -134,6 +137,25 @@ export function normalizeProfileData(saved, { schemaVersion, challengeIds }) {
     if (strictBoolean(wins[id], false)) profile.challengeWins[id] = true;
   });
   return profile;
+}
+
+// Only the clear event increments the count. Other writes merge achievements.
+export function mergeProfileProgress(stored, snapshot, cleared) {
+  const merged = {
+    ...stored,
+    challengeWins: { ...stored.challengeWins, ...snapshot.challengeWins }
+  };
+  if (cleared) {
+    merged.summitClears = Math.min(9999, stored.summitClears + 1);
+    merged.lastClearAt = snapshot.lastClearAt;
+    merged.lastClearTime = snapshot.lastClearTime;
+    merged.bestDeathCount = stored.bestDeathCount === null
+      ? snapshot.bestDeathCount : Math.min(stored.bestDeathCount, snapshot.bestDeathCount);
+    for (const key of ["bestRelayChain", "bestFlowPeak", "bestLumenCount"]) {
+      merged[key] = Math.max(stored[key], snapshot[key]);
+    }
+  }
+  return merged;
 }
 
 export function normalizeRoomBestsData(saved, roomCount) {
@@ -362,7 +384,7 @@ export function normalizedSaveArchiveSyncKeyData(input = {}, {
   }));
 }
 
-export function parseSaveArchiveText(text, { maxChars, kind }) {
+export function parseSaveArchiveText(text, { maxChars, kind, schemaVersion = 1 }) {
   if (text.length > maxChars) throw new Error("导入内容过大");
   let parsed;
   try {
@@ -378,6 +400,27 @@ export function parseSaveArchiveText(text, { maxChars, kind }) {
     || typeof parsed.storage !== "object"
     || Array.isArray(parsed.storage)) {
     throw new Error(`不是 ${kind} 存档`);
+  }
+  // The original export format predates schemaVersion.
+  if (parsed.schemaVersion !== undefined && parsed.schemaVersion !== schemaVersion) {
+    throw new Error("存档版本不兼容，请使用对应版本的游戏导出");
+  }
+  const data = parsed.storage;
+  const record = value => value && typeof value === "object" && !Array.isArray(value);
+  const score = value => (typeof value === "number" || typeof value === "string" && value.trim() !== "")
+    && Number.isFinite(Number(value)) && Number(value) >= 0;
+  const fields = {
+    settings: record,
+    profile: record,
+    roomBests: Array.isArray,
+    roomPaths: Array.isArray,
+    roomFocus: value => Array.isArray(value) || Array.isArray(value?.rooms),
+    bestTime: score,
+    bestFlow: score
+  };
+  const present = Object.keys(fields).filter(key => Object.hasOwn(data, key));
+  if (!present.length || present.some(key => !fields[key](data[key]))) {
+    throw new Error("缺少可识别的进度或存档字段格式错误");
   }
   return {
     sourceBuild: typeof parsed.build === "string" && parsed.build ? parsed.build.slice(0, 40) : "",
@@ -450,27 +493,101 @@ export function parseSaveBackupValue(value, validateArchive) {
   }
 }
 
+const JOURNAL_KEY = "summit-spark-pending-save";
+
+// The pre-image stays on disk until the whole replacement is durable. Never
+// delete an existing key to make room for its replacement.
+function restoreValues(storage, previous) {
+  for (const [key, value] of previous) {
+    if (storage.getItem(key) === value) continue;
+    if (value === null) storage.removeItem(key);
+    else storage.setItem(key, value);
+  }
+  storage.removeItem(JOURNAL_KEY);
+}
+
 export function writeStorageTransaction(storage, entries) {
+  if (storage.getItem(JOURNAL_KEY) !== null) throw new Error("上次存档仍待恢复");
   const previous = new Map();
   for (const [key] of entries) previous.set(key, storage.getItem(key));
+  storage.setItem(JOURNAL_KEY, JSON.stringify([...previous]));
   try {
     for (const [key, value] of entries) storage.setItem(key, value);
+    storage.removeItem(JOURNAL_KEY);
   } catch (error) {
-    for (const [key] of entries) {
-      try {
-        storage.removeItem(key);
-      } catch {
-        // Continue attempting to restore the remaining keys.
-      }
-    }
-    for (const [key, value] of previous) {
-      if (value === null) continue;
-      try {
-        storage.setItem(key, value);
-      } catch {
-        // The original error remains the actionable transaction failure.
-      }
-    }
+    restoreValues(storage, previous);
     throw error;
   }
+}
+
+export function createProgressStore(open, keys, onIssue) {
+  let storage;
+  const memory = new Map();
+  try {
+    storage = open();
+    const pending = storage.getItem(JOURNAL_KEY);
+    if (pending !== null) {
+      const previous = JSON.parse(pending);
+      if (!Array.isArray(previous) || !previous.every(pair =>
+        Array.isArray(pair) && pair.length === 2 && keys.includes(pair[0])
+        && (pair[1] === null || typeof pair[1] === "string")
+      )) throw new Error("存档恢复记录无效");
+      for (const [key, value] of previous) memory.set(key, value);
+      restoreValues(storage, previous);
+      memory.clear();
+      onIssue("本地存档已修复");
+    }
+  } catch {
+    storage = null;
+    onIssue("本地存档不可用");
+  }
+
+  return {
+    getItem(key) {
+      if (memory.has(key)) return memory.get(key);
+      return storage ? storage.getItem(key) : null;
+    },
+    setItem(key, value) {
+      try {
+        if (!storage || storage.getItem(JOURNAL_KEY) !== null) throw new Error("本地存档不可写");
+        storage.setItem(key, value);
+        memory.delete(key);
+      } catch (error) {
+        memory.set(key, value);
+        throw error;
+      }
+    },
+    replace(entries) {
+      if (!storage) throw new Error("本地存档不可用");
+      const previous = entries.map(([key]) => [key, this.getItem(key)]);
+      try {
+        writeStorageTransaction(storage, entries);
+        for (const [key] of entries) memory.delete(key);
+      } catch (error) {
+        // Even if rollback itself hit quota, this tab keeps seeing a consistent
+        // pre-import snapshot until storage is writable again.
+        if (storage.getItem(JOURNAL_KEY) !== null) {
+          for (const [key, value] of previous) memory.set(key, value);
+        }
+        throw error;
+      }
+    }
+  };
+}
+
+export async function withProgressLock(change) {
+  let entered = false;
+  try {
+    if (globalThis.navigator?.locks?.request) {
+      return await navigator.locks.request("summit-spark-progress", () => {
+        entered = true;
+        return change();
+      });
+    }
+  } catch (error) {
+    // Private contexts may deny access to the lock manager itself. Never
+    // retry an operation that already ran inside the lock.
+    if (entered || error.name !== "SecurityError") throw error;
+  }
+  return change();
 }

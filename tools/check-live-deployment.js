@@ -134,9 +134,9 @@ async function main() {
     if (!localIndex.includes(marker)) fail(`local index is missing ${marker}`);
   }
 
-  const localRuntime = fs.readFileSync(path.join(publicRoot, "summit-spark.js"), "utf8");
-  if (!localRuntime.includes('const hairColor = "#294657"')) fail("fixed #294657 hair invariant is missing");
-  if (/hairColor\s*=\s*(?:player\.|recharge|relay|gate|echo|collected|block\.)/.test(localRuntime)) {
+  const playerArt = fs.readFileSync(path.join(publicRoot, "modules", "game", "player-art.mjs"), "utf8");
+  if (!playerArt.includes('const hairColor = "#294657"')) fail("fixed #294657 hair invariant is missing");
+  if (/hairColor\s*=\s*(?:player\.|recharge|relay|gate|echo|collected|block\.)/.test(playerArt)) {
     fail("hair color depends on gameplay state");
   }
   if (!files.includes("vendor/appwrite-26.2.0.js")) fail("pinned Appwrite SDK is missing locally");
